@@ -1,6 +1,6 @@
 const { Sequelize } = require('sequelize')
-const configData = require('./config.json')
+const config = require('./config')
 
-const sequelize = new Sequelize(configData.development)
+const sequelize = new Sequelize(config.development)
 
 module.exports = sequelize
