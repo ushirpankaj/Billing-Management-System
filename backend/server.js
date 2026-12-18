@@ -9,7 +9,9 @@ const startServer = async () => {
     try {
         try {
             await sequelize.authenticate()
-            console.log('Connection has been established successfully.')
+            console.log(
+                'Database connection has been established successfully.',
+            )
         } catch (error) {
             console.error('Unable to connect to the database:', error)
         }
