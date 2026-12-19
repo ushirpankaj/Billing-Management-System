@@ -1,3 +1,4 @@
+import api from '@/api/axios'
 import { Button } from '@/components/ui/button'
 import {
     Card,
@@ -9,9 +10,11 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import React, { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { toast } from 'react-toastify'
 
 function Register() {
+    const navigate = useNavigate()
     const [form, setForm] = useState({
         name: '',
         email: '',
@@ -48,21 +51,39 @@ function Register() {
         })
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault()
 
         if (!validateForm()) {
             return
         }
 
-        console.log('FormSubmit : ', form)
+        try {
+            const response = await api.post('/auth/register', form)
+            const data = response.data
+            toast.success(data.message)
 
-        setForm({
-            name: '',
-            email: '',
-            password: '',
-            confirmpassword: '',
-        })
+            setForm({
+                name: '',
+                email: '',
+                password: '',
+                confirmpassword: '',
+            })
+            navigate('/login')
+        } catch (error) {
+            if (error.response) {
+                const status = error.response.status
+                const message = error.response.data.message
+
+                if (status === 409) {
+                    toast.error(message || 'Email is already registered')
+                } else {
+                    toast.error(message || 'Something went wrong')
+                }
+            } else {
+                toast.error(error.message)
+            }
+        }
 
         setErrors({})
     }
