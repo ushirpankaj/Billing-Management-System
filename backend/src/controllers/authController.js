@@ -1,6 +1,7 @@
 const { apiError } = require('../utils/response')
 const { registerSchema } = require('../validators/authValidation')
 const authService = require('../services/authService')
+const { setRefreshCookie } = require('../utils/cookie')
 
 exports.register = async (req, res, next) => {
     try {
@@ -21,6 +22,28 @@ exports.register = async (req, res, next) => {
             success: true,
             message: 'User Registered Successfully',
             data: user,
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+exports.login = async (req, res, next) => {
+    try {
+        const userAgent = req.get('user-agent')
+        const ipAddress = req.ip
+        const userData = await authService.login(req.body, userAgent, ipAddress)
+
+        setRefreshCookie(res, userData.refreshToken)
+
+        return res.status(200).json({
+            message: 'Login successful',
+            accessToken: userData.accessToken,
+            user: {
+                id: userData.user.id,
+                name: userData.user.name,
+                email: userData.user.email,
+            },
         })
     } catch (error) {
         next(error)
