@@ -62,6 +62,12 @@ module.exports = (sequelize, DataTypes) => {
             tableName: 'Users',
             timestamps: true,
             underscored: true,
+
+            defaultScope: {
+                attributes: {
+                    exclude: ['password_hash'],
+                },
+            },
         },
     )
     return User
