@@ -11,8 +11,11 @@ module.exports = (sequelize, DataTypes) => {
             User.hasMany(models.Session, {
                 foreignKey: 'user_id',
                 as: 'sessions',
-                onDelete: 'CASCADE',
-                onUpdate: 'CASCADE',
+            })
+
+            User.hasMany(models.Invoice, {
+                foreignKey: 'customer_id',
+                as: 'invoices',
             })
         }
     }
@@ -47,12 +50,9 @@ module.exports = (sequelize, DataTypes) => {
             },
 
             role: {
-                type: DataTypes.STRING(20),
+                type: DataTypes.ENUM('admin', 'superadmin'),
                 allowNull: false,
                 defaultValue: 'admin',
-                validate: {
-                    isIn: [['admin', 'superadmin']],
-                },
             },
 
             is_active: {

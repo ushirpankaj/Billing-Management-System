@@ -32,12 +32,9 @@ module.exports = {
             },
 
             role: {
-                type: Sequelize.STRING(20),
+                type: Sequelize.ENUM('admin', 'superadmin'),
                 allowNull: false,
                 defaultValue: 'admin',
-                validate: {
-                    isIn: [['admin', 'superadmin']],
-                },
             },
 
             is_active: {

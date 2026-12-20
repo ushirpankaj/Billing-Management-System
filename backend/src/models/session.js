@@ -10,7 +10,7 @@ module.exports = (sequelize, DataTypes) => {
         static associate(models) {
             Session.belongsTo(models.User, {
                 foreignKey: 'user_id',
-                as: 'users',
+                as: 'user',
                 onDelete: 'CASCADE',
                 onUpdate: 'CASCADE',
             })

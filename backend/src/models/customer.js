@@ -8,7 +8,10 @@ module.exports = (sequelize, DataTypes) => {
          * The `models/index` file will call this method automatically.
          */
         static associate(models) {
-            // define association here
+            Customer.hasMany(models.Invoice, {
+                foreignKey: 'customer_id',
+                as: 'invoices',
+            })
         }
     }
     Customer.init(
