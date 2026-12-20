@@ -8,7 +8,12 @@ module.exports = (sequelize, DataTypes) => {
          * The `models/index` file will call this method automatically.
          */
         static associate(models) {
-            // define association here
+            User.hasMany(models.Session, {
+                foreignKey: 'user_id',
+                as: 'sessions',
+                onDelete: 'CASCADE',
+                onUpdate: 'CASCADE',
+            })
         }
     }
     User.init(
@@ -59,7 +64,7 @@ module.exports = (sequelize, DataTypes) => {
         {
             sequelize,
             modelName: 'User',
-            tableName: 'Users',
+            tableName: 'users',
             timestamps: true,
             underscored: true,
 

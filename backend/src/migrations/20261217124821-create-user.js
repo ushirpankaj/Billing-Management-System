@@ -2,7 +2,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
     async up(queryInterface, Sequelize) {
-        await queryInterface.createTable('Users', {
+        await queryInterface.createTable('users', {
             id: {
                 type: Sequelize.UUID,
                 defaultValue: Sequelize.UUIDV4,
@@ -27,7 +27,7 @@ module.exports = {
             },
 
             phone: {
-                type: Sequelize.STRING(15),
+                type: Sequelize.STRING(10),
                 allowNull: true,
             },
 
@@ -60,6 +60,6 @@ module.exports = {
         })
     },
     async down(queryInterface, Sequelize) {
-        await queryInterface.dropTable('Users')
+        await queryInterface.dropTable('users')
     },
 }
