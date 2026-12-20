@@ -20,10 +20,10 @@ app.use(
 )
 
 app.use('/api/auth', authRoutes)
-app.use('/api/user', userRoutes)
-app.use('/api/user', customerRoutes)
-app.use('/api/user', categoryRoutes)
-app.use('/api/user', productRoutes)
+app.use('/api/users', userRoutes)
+app.use('/api/customers', customerRoutes)
+app.use('/api/categories', categoryRoutes)
+app.use('/api/products', productRoutes)
 
 app.use(errorMiddleware)
 

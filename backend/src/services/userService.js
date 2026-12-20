@@ -1,6 +1,12 @@
-exports.getAll = () => {}
+const db = require('../models')
 
-exports.getById = (id) => {}
+exports.getAll = async () => {
+    return db.User.findAll()
+}
+
+exports.getById = (id) => {
+    return db.User.findByPk(id)
+}
 
 exports.update = (data) => {}
 
