@@ -49,3 +49,25 @@ exports.login = async (req, res, next) => {
         next(error)
     }
 }
+
+exports.refresh = async (req, res, next) => {
+    try {
+        const refreshToken = req.cookies.refreshToken
+
+        if (!refreshToken) {
+            throw apiError(401, 'Refresh token missing')
+        }
+
+        const { newRefreshToken, newAccessToken, user } =
+            await authService.refresh(refreshToken)
+
+        setRefreshCookie(res, newRefreshToken)
+
+        return res.status(200).json({
+            accessToken: newAccessToken,
+            user,
+        })
+    } catch (error) {
+        next(error)
+    }
+}

@@ -6,6 +6,8 @@ const {
     generateRefreshToken,
     hashToken,
 } = require('../utils/token')
+const jwt = require('jsonwebtoken')
+const { Op } = require('sequelize')
 
 exports.register = async (body) => {
     const { name, email, password } = body
@@ -64,4 +66,53 @@ exports.login = async (userData, userAgent, ipAddress) => {
     await session.save()
 
     return { accessToken, refreshToken, user: user.toJSON() }
+}
+
+exports.refresh = async (refreshToken) => {
+    const decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, {
+        algorithms: ['HS256'],
+    })
+
+    if (decoded.type !== 'refresh') {
+        throw apiError(401, 'Invalid token type')
+    }
+
+    const session = await db.Session.findOne({
+        id: decoded.sid,
+        userId: decoded.sub,
+        refreshTokenHash: hashToken(refreshToken),
+        revokedAt: null,
+        expiresAt: {
+            [Op.gt]: new Date(),
+        },
+    })
+
+    if (!session) {
+        throw apiError(401, 'Session expired or revoked')
+    }
+
+    const user = await db.User.findOne({
+        id: decoded.sub,
+        isActive: true,
+    })
+
+    if (!user) {
+        throw apiError(401, 'User unavailable')
+    }
+
+    // Generate rotated refresh token
+    const newRefreshToken = generateRefreshToken(user._id, session._id)
+
+    const newAccessToken = generateAccessToken(user._id, session._id)
+
+    // Update refresh token hash
+    session.refreshTokenHash = hashToken(newRefreshToken)
+
+    await session.save()
+
+    return {
+        newRefreshToken,
+        newAccessToken,
+        user: { name: user.name, email: user.email },
+    }
 }
