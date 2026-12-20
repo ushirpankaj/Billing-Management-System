@@ -34,9 +34,9 @@ module.exports = {
             role: {
                 type: Sequelize.STRING(20),
                 allowNull: false,
-                defaultValue: 'customer',
+                defaultValue: 'admin',
                 validate: {
-                    isIn: [['customer', 'admin']],
+                    isIn: [['admin', 'superadmin']],
                 },
             },
 
