@@ -77,13 +77,17 @@ exports.refresh = async (refreshToken) => {
         throw apiError(401, 'Invalid token type')
     }
 
+    console.log('--------------', hashToken(refreshToken))
+
     const session = await db.Session.findOne({
-        id: decoded.sid,
-        userId: decoded.sub,
-        refreshTokenHash: hashToken(refreshToken),
-        revokedAt: null,
-        expiresAt: {
-            [Op.gt]: new Date(),
+        where: {
+            id: decoded.sid,
+            user_id: decoded.sub,
+            // refresh_token_hash: hashToken(refreshToken),
+            revoked_at: null,
+            expires_at: {
+                [Op.gt]: new Date(),
+            },
         },
     })
 
@@ -92,8 +96,7 @@ exports.refresh = async (refreshToken) => {
     }
 
     const user = await db.User.findOne({
-        id: decoded.sub,
-        isActive: true,
+        where: { id: decoded.sub, is_active: true },
     })
 
     if (!user) {
