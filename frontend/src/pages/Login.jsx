@@ -8,15 +8,20 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useAuth } from '@/context/AuthContext'
 import React, { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 function Login() {
+    const navigate = useNavigate()
+    const { login } = useAuth()
+
     const [form, setForm] = useState({
         email: '',
         password: '',
     })
 
+    const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
 
     const handleChange = (e) => {
@@ -26,18 +31,30 @@ function Login() {
             ...form,
             [name]: value,
         })
-
-        console.log('Form: ', form)
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault()
 
-        console.log('FormSubmit : ', form)
-        setForm({
-            email: '',
-            password: '',
-        })
+        setError('')
+        setLoading(true)
+
+        try {
+            await login(form.email, form.password)
+
+            // navigate('/dashboard', { replace: true })
+        } catch (error) {
+            setError(
+                error.response?.data?.message ||
+                    'Login failed. Please check your credentials.',
+            )
+        } finally {
+            setLoading(false)
+            setForm({
+                email: '',
+                password: '',
+            })
+        }
     }
 
     return (
@@ -45,6 +62,11 @@ function Login() {
             <Card className="w-full max-w-sm">
                 <CardHeader className="text-center">
                     <CardTitle className="text-2xl">Login</CardTitle>
+                    {error && (
+                        <div className="bg-red-200 text-red-500 p-3 rounded-md">
+                            {error}
+                        </div>
+                    )}
                 </CardHeader>
                 <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                     <CardContent>
