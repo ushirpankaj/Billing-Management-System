@@ -1,7 +1,7 @@
 'use strict'
 const { Model } = require('sequelize')
 module.exports = (sequelize, DataTypes) => {
-    class Customers extends Model {
+    class Customer extends Model {
         /**
          * Helper method for defining associations.
          * This method is not a part of Sequelize lifecycle.
@@ -11,7 +11,7 @@ module.exports = (sequelize, DataTypes) => {
             // define association here
         }
     }
-    Customers.init(
+    Customer.init(
         {
             id: {
                 type: DataTypes.UUID,
@@ -40,5 +40,5 @@ module.exports = (sequelize, DataTypes) => {
             underscored: true,
         },
     )
-    return Customers
+    return Customer
 }
