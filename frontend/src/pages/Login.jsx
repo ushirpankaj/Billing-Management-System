@@ -42,7 +42,7 @@ function Login() {
         try {
             await login(form.email, form.password)
 
-            // navigate('/dashboard', { replace: true })
+            navigate('/dashboard', { replace: true })
         } catch (error) {
             setError(
                 error.response?.data?.message ||
