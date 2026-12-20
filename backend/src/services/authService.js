@@ -101,9 +101,9 @@ exports.refresh = async (refreshToken) => {
     }
 
     // Generate rotated refresh token
-    const newRefreshToken = generateRefreshToken(user._id, session._id)
+    const newRefreshToken = generateRefreshToken(user.id, session.id)
 
-    const newAccessToken = generateAccessToken(user._id, session._id)
+    const newAccessToken = generateAccessToken(user.id, session.id)
 
     // Update refresh token hash
     session.refreshTokenHash = hashToken(newRefreshToken)
