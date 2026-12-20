@@ -8,6 +8,7 @@ const userRoutes = require('./routes/userRoutes')
 const customerRoutes = require('./routes/customerRoutes')
 const categoryRoutes = require('./routes/categoryRoutes')
 const productRoutes = require('./routes/productRoutes')
+const authenticate = require('./middleware/authMiddleware')
 
 app.use(express.json())
 app.use(cookieParser())
@@ -20,6 +21,7 @@ app.use(
 )
 
 app.use('/api/auth', authRoutes)
+app.use(authenticate)
 app.use('/api/users', userRoutes)
 app.use('/api/customers', customerRoutes)
 app.use('/api/categories', categoryRoutes)
