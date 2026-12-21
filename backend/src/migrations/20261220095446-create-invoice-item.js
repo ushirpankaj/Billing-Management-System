@@ -12,10 +12,22 @@ module.exports = {
             invoice_id: {
                 type: Sequelize.UUID,
                 allowNull: false,
+                references: {
+                    model: 'invoices',
+                    key: 'id',
+                    onUpdate: 'CASCADE',
+                    onDelete: 'CASCADE',
+                },
             },
             product_id: {
                 type: Sequelize.UUID,
                 allowNull: false,
+                references: {
+                    model: 'products',
+                    key: 'id',
+                    onUpdate: 'CASCADE',
+                    onDelete: 'CASCADE',
+                },
             },
             product_name: {
                 type: Sequelize.STRING,

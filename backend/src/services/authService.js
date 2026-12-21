@@ -77,8 +77,6 @@ exports.refresh = async (refreshToken) => {
         throw apiError(401, 'Invalid token type')
     }
 
-    console.log('--------------', hashToken(refreshToken))
-
     const session = await db.Session.findOne({
         where: {
             id: decoded.sid,

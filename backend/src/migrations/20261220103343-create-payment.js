@@ -12,6 +12,12 @@ module.exports = {
             invoice_id: {
                 type: Sequelize.UUID,
                 allowNull: true,
+                references: {
+                    model: 'invoices',
+                    key: 'id',
+                    onUpdate: 'CASCADE',
+                    onDelete: 'CASCADE',
+                },
             },
             payment_date: {
                 type: Sequelize.DATE,

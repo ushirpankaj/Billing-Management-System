@@ -9,6 +9,16 @@ module.exports = {
                 primaryKey: true,
                 allowNull: false,
             },
+            category_id: {
+                type: Sequelize.UUID,
+                allowNull: false,
+                references: {
+                    model: 'categories',
+                    key: 'id',
+                    onUpdate: 'CASCADE',
+                    onDelete: 'CASCADE',
+                },
+            },
             name: {
                 type: Sequelize.STRING(100),
                 allowNull: false,

@@ -12,10 +12,22 @@ module.exports = {
             customer_id: {
                 type: Sequelize.UUID,
                 allowNull: false,
+                references: {
+                    model: 'customers',
+                    key: 'id',
+                    onUpdate: 'CASCADE',
+                    onDelete: 'CASCADE',
+                },
             },
             user_id: {
                 type: Sequelize.UUID,
                 allowNull: false,
+                references: {
+                    model: 'users',
+                    key: 'id',
+                    onUpdate: 'CASCADE',
+                    onDelete: 'CASCADE',
+                },
             },
             sub_total: {
                 type: Sequelize.DECIMAL(12, 2),
