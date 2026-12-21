@@ -14,7 +14,7 @@ module.exports = (sequelize, DataTypes) => {
             })
 
             User.hasMany(models.Invoice, {
-                foreignKey: 'customer_id',
+                foreignKey: 'invoice_id',
                 as: 'invoices',
             })
         }
@@ -45,7 +45,7 @@ module.exports = (sequelize, DataTypes) => {
             },
 
             phone: {
-                type: DataTypes.STRING(15),
+                type: DataTypes.STRING(10),
                 allowNull: true,
             },
 
