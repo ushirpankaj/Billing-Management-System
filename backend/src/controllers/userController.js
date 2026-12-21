@@ -43,7 +43,6 @@ exports.update = async (req, res, next) => {
         return res.status(200).json({
             success: true,
             message: 'User updated successfully',
-            data: updated,
         })
     } catch (error) {
         next(error)
@@ -59,6 +58,7 @@ exports.delete = async (req, res, next) => {
         return res.status(200).json({
             success: true,
             message: 'User deleted successfully',
+            data: deleted,
         })
     } catch (error) {
         next(error)

@@ -16,9 +16,9 @@ module.exports = {
                 references: {
                     model: 'users',
                     key: 'id',
-                    onUpdate: 'CASCADE',
-                    onDelete: 'CASCADE',
                 },
+                onUpdate: 'CASCADE',
+                onDelete: 'CASCADE',
             },
 
             refresh_token_hash: {

@@ -15,9 +15,9 @@ module.exports = {
                 references: {
                     model: 'invoices',
                     key: 'id',
-                    onUpdate: 'CASCADE',
-                    onDelete: 'CASCADE',
                 },
+                onUpdate: 'CASCADE',
+                onDelete: 'CASCADE',
             },
             payment_date: {
                 type: Sequelize.DATE,

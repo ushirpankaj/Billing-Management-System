@@ -15,9 +15,9 @@ module.exports = {
                 references: {
                     model: 'customers',
                     key: 'id',
-                    onUpdate: 'CASCADE',
-                    onDelete: 'CASCADE',
                 },
+                onUpdate: 'CASCADE',
+                onDelete: 'CASCADE',
             },
             user_id: {
                 type: Sequelize.UUID,

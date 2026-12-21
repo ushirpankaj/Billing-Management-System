@@ -27,6 +27,10 @@ module.exports = (sequelize, DataTypes) => {
                 primaryKey: true,
                 allowNull: false,
             },
+            category_id: {
+                type: DataTypes.UUID,
+                allowNull: false,
+            },
             name: {
                 type: DataTypes.STRING(100),
                 allowNull: false,
@@ -40,7 +44,6 @@ module.exports = (sequelize, DataTypes) => {
                 allowNull: false,
                 validate: {
                     min: 0,
-                    isInt: true,
                 },
             },
             tax_rate: {
@@ -49,7 +52,6 @@ module.exports = (sequelize, DataTypes) => {
                 validate: {
                     min: 0,
                     max: 100,
-                    isInt: true,
                 },
             },
             stock_quantity: {
@@ -59,10 +61,6 @@ module.exports = (sequelize, DataTypes) => {
                     min: 0,
                     isInt: true,
                 },
-            },
-            category_id: {
-                type: DataTypes.UUID,
-                allowNull: false,
             },
         },
         {

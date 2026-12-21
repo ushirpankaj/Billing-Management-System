@@ -15,9 +15,9 @@ module.exports = {
                 references: {
                     model: 'invoices',
                     key: 'id',
-                    onUpdate: 'CASCADE',
-                    onDelete: 'CASCADE',
                 },
+                onUpdate: 'CASCADE',
+                onDelete: 'CASCADE',
             },
             product_id: {
                 type: Sequelize.UUID,
@@ -25,9 +25,9 @@ module.exports = {
                 references: {
                     model: 'products',
                     key: 'id',
-                    onUpdate: 'CASCADE',
-                    onDelete: 'CASCADE',
                 },
+                onUpdate: 'CASCADE',
+                onDelete: 'CASCADE',
             },
             product_name: {
                 type: Sequelize.STRING,

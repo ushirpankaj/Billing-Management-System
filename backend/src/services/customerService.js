@@ -1,9 +1,51 @@
-exports.create = (data) => {}
+const db = require('../models')
+const { apiError } = require('../utils/response')
 
-exports.getAll = () => {}
+exports.create = async (data) => {
+    const created = await db.Customer.create(data)
+    return created
+}
 
-exports.getById = (id) => {}
+exports.getAll = async () => {
+    return await db.Customer.findAll()
+}
 
-exports.update = (data) => {}
+exports.getById = async (id) => {
+    const customer = await db.Customer.findByPk(id)
 
-exports.delete = (id) => {}
+    if (!customer) {
+        throw apiError(404, 'Customer not found')
+    }
+
+    return customer
+}
+
+exports.update = async (id, data) => {
+    const customer = this.getById(id)
+
+    const [updated] = await db.Customer.update(
+        {
+            ...data,
+            updated_at: new Date(),
+        },
+        { where: { id } },
+    )
+
+    if (!updated) {
+        throw apiError(404, 'Customer not found')
+    }
+
+    return updated
+}
+
+exports.delete = async (id) => {
+    const customer = await this.getById(id)
+
+    const deleted = await db.Customer.destroy({ where: { id } })
+
+    if (!deleted) {
+        throw apiError(404, 'Customer not found')
+    }
+
+    return deleted
+}

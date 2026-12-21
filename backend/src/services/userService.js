@@ -1,12 +1,13 @@
 const db = require('../models')
 const { apiError } = require('../utils/response')
+const bcrypt = require('bcrypt')
 
 exports.getAll = async () => {
-    return db.User.findAll()
+    return await db.User.findAll()
 }
 
-exports.getById = (id) => {
-    const user = db.User.findByPk(id)
+exports.getById = async (id) => {
+    const user = await db.User.findByPk(id)
 
     if (!user) {
         throw apiError(404, 'User not found')
@@ -21,9 +22,9 @@ exports.update = async (id, data) => {
     const [updated] = await db.User.update(
         {
             name: data.name,
-            email: data.email,
-            password_hash: await bcrypt.hash(password, 12),
+            password_hash: await bcrypt.hash(data.password, 12),
             phone: data.phone,
+            updated_at: new Date(),
         },
         { where: { id: id } },
     )
@@ -36,6 +37,12 @@ exports.update = async (id, data) => {
 }
 
 exports.delete = async (id) => {
+    const user = await this.getById(id)
+
+    if (user.role === 'superadmin') {
+        throw apiError(403, 'Superadmin users cannot be deleted')
+    }
+
     const deleted = await db.User.destroy({
         where: { id },
     })
