@@ -27,7 +27,11 @@ function Customer() {
         <div>
             <h1 className="text-2xl font-bold mb-5">Customers</h1>
 
-            <DataTable columns={columns} data={customers} />
+            <DataTable
+                columns={columns}
+                data={customers}
+                addButtonLabel={'Add Customer'}
+            />
         </div>
     )
 }

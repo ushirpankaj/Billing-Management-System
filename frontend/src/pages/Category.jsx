@@ -25,11 +25,18 @@ function Category() {
         'updatedAt',
     ])
 
+    const handleAdd = () => {}
+
     return (
         <div>
             <h1 className="text-2xl font-bold mb-5">Categories</h1>
 
-            <DataTable columns={columns} data={categories} />
+            <DataTable
+                columns={columns}
+                data={categories}
+                addButtonLabel={'Add Category'}
+                onAdd={handleAdd}
+            />
         </div>
     )
 }
