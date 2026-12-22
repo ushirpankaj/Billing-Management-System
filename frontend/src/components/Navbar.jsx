@@ -20,7 +20,7 @@ function Navbar() {
         >
             <button
                 onClick={() => setExpanded(!expanded)}
-                className={` flex items-center gap-3 hover:bg-black hover:text-white p-3 ${
+                className={` flex items-center gap-3 hover:bg-gray-900 hover:text-gray-300 p-3 ${
                     expanded ? 'w-16' : 'justify-center w-full'
                 }`}
             >
@@ -30,7 +30,7 @@ function Navbar() {
             {navData.map((data) => (
                 <Link to={data.link} key={data.id}>
                     <button
-                        className={`w-full flex items-center gap-3 hover:bg-black hover:text-white p-3 ${
+                        className={`w-full flex items-center gap-3 hover:bg-gray-900 hover:text-gray-300 p-3 ${
                             expanded ? '' : 'justify-center'
                         }`}
                     >
