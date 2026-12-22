@@ -6,6 +6,10 @@ import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Dashboard from './pages/Dashboard'
 import Layout from './components/Layout'
+import Customer from './pages/Customer'
+import Category from './pages/Category'
+import Product from './pages/Product'
+import User from './pages/User'
 
 function App() {
     return (
@@ -21,6 +25,38 @@ function App() {
                             element={
                                 <ProtectedRoute>
                                     <Dashboard />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route
+                            path="/customers"
+                            element={
+                                <ProtectedRoute>
+                                    <Customer />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route
+                            path="/categories"
+                            element={
+                                <ProtectedRoute>
+                                    <Category />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route
+                            path="/products"
+                            element={
+                                <ProtectedRoute>
+                                    <Product />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route
+                            path="/users"
+                            element={
+                                <ProtectedRoute>
+                                    <User />
                                 </ProtectedRoute>
                             }
                         />
