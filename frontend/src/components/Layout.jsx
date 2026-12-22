@@ -5,13 +5,15 @@ import { Outlet } from 'react-router'
 
 function Layout() {
     return (
-        <>
+        <div className="flex min-h-screen">
             <Navbar />
-            <main>
-                <Outlet />
-            </main>
-            <Footer />
-        </>
+            <div className="flex flex-col flex-1 min-w-0">
+                <main className="flex-1 p-5 bg-gray-50">
+                    <Outlet />
+                </main>
+                <Footer />
+            </div>
+        </div>
     )
 }
 

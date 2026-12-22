@@ -9,7 +9,6 @@ import {
 } from 'lucide-react'
 import React, { useState } from 'react'
 import { Link } from 'react-router'
-import logo from '../assets/logo.webp'
 
 function Navbar() {
     const [expanded, setExpanded] = useState(false)
