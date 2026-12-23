@@ -4,22 +4,27 @@ import { DataTable } from '@/components/data-table/DataTable'
 import React, { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import AlertModal from '@/components/AlertModal'
+import DynamicFormDialog from '@/components/DynamicFormDialog'
 
 function Category() {
     const [categories, setCategories] = useState([])
-    const [open, setOpen] = useState(false)
+    const [openModal, setOpenModal] = useState(false)
+    const [openAlertModal, setOpenAlertModal] = useState(false)
     const [selectedDeleteItem, setSelectedDeleteItem] = useState(null)
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [selectedCategory, setSelectedCategory] = useState(null)
+
+    const fetchCategories = async () => {
+        try {
+            const response = await api.get('/categories')
+            setCategories(response.data.data)
+        } catch (error) {
+            toast.error(error.message)
+        }
+    }
 
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const response = await api.get('/categories')
-                setCategories(response.data.data)
-            } catch (error) {
-                toast.error(error.message)
-            }
-        }
-        fetchData()
+        fetchCategories()
     }, [])
 
     const columns = generateColumns(categories, [
@@ -28,10 +33,62 @@ function Category() {
         'updatedAt',
     ])
 
-    const handleAdd = () => {}
+    // Create
+    const handleAdd = () => {
+        setSelectedCategory(null)
+        setOpenModal(true)
+    }
+
+    // Edit
+    const handleEdit = (data) => {
+        setSelectedCategory(data)
+        setOpenModal(true)
+    }
+
+    // Create / Update API
+    const handleSave = async (formData) => {
+        try {
+            setIsSubmitting(true)
+
+            if (selectedCategory) {
+                await api.patch(`/categories/${selectedCategory.id}`, formData)
+
+                toast.success('Category updated successfully')
+            } else {
+                await api.post('/categories', formData)
+
+                toast.success('Category created successfully')
+            }
+            setOpenModal(false)
+            setSelectedCategory(null)
+
+            await fetchCategories()
+        } catch (error) {
+            toast.error(error.response?.data?.message || error.message)
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
+    const categoryFields = [
+        {
+            name: 'name',
+            label: 'Category Name',
+            type: 'text',
+            placeholder: 'Enter category name',
+            required: true,
+        },
+        {
+            name: 'description',
+            label: 'Description',
+            type: 'textarea',
+            placeholder: 'Enter category description',
+            required: true,
+        },
+    ]
 
     const confirmDelete = async (data) => {
-        setOpen(true)
+        setOpenAlertModal(true)
         setSelectedDeleteItem(data)
     }
 
@@ -40,7 +97,6 @@ function Category() {
             const response = await api.delete(
                 `/categories/${selectedDeleteItem.id}`,
             )
-            console.log('response : ', response)
             setCategories((prev) =>
                 prev.filter(
                     (category) => category.id !== selectedDeleteItem.id,
@@ -48,7 +104,7 @@ function Category() {
             )
 
             toast.success('Category deleted successfully')
-            setOpen(false)
+            setOpenAlertModal(false)
             setSelectedDeleteItem(null)
         } catch (error) {
             toast.error(error.message)
@@ -64,13 +120,29 @@ function Category() {
                 data={categories}
                 addButtonLabel={'Add Category'}
                 onAdd={handleAdd}
+                onEdit={handleEdit}
                 onDelete={confirmDelete}
+            />
+            <DynamicFormDialog
+                title={selectedCategory ? 'Edit Category' : 'Create Category'}
+                description={
+                    selectedCategory
+                        ? 'Update the category information.'
+                        : 'Fill in the details to create a new category.'
+                }
+                open={openModal}
+                setOpen={setOpenModal}
+                fields={categoryFields}
+                initialValues={selectedCategory || {}}
+                onSubmit={handleSave}
+                submitLabel={selectedCategory ? 'Update' : 'Create'}
+                isSubmitting={isSubmitting}
             />
             <AlertModal
                 title={'Are you absolutely sure?'}
                 description={''}
-                open={open}
-                setOpen={setOpen}
+                open={openAlertModal}
+                setOpen={setOpenAlertModal}
                 handleDelete={handleDelete}
             />
         </div>
