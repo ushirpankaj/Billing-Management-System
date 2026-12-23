@@ -13,7 +13,7 @@ import { features } from './data-table-features'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '../ui/button'
 
-export function DataTable({ columns, data, addButtonLabel, onAdd }) {
+export function DataTable({ columns, data, addButtonLabel, onAdd, onDelete }) {
     const table = useTable({
         features,
         data,
