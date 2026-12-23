@@ -1,7 +1,184 @@
-import React from 'react'
+import api from '@/api/axios'
+import AlertModal from '@/components/AlertModal'
+import { generateColumns } from '@/components/data-table/columns'
+import { DataTable } from '@/components/data-table/DataTable'
+import DynamicFormDialog from '@/components/DynamicFormDialog'
+import React, { useEffect, useState } from 'react'
+import { toast } from 'react-toastify'
 
 function User() {
-    return <div>User</div>
+    const [users, setUsers] = useState([])
+    const [openModal, setOpenModal] = useState(false)
+    const [openAlertModal, setOpenAlertModal] = useState(false)
+    const [selectedDeleteItem, setSelectedDeleteItem] = useState(null)
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [selectedUser, setSelectedUser] = useState(null)
+
+    const fetchUsers = async () => {
+        try {
+            const response = await api.get('/users')
+            setUsers(response.data.data)
+        } catch (error) {
+            toast.error(error.message)
+        }
+    }
+
+    useEffect(() => {
+        fetchUsers()
+    }, [])
+
+    const columns = generateColumns(users, ['id', 'createdAt', 'updatedAt'])
+
+    // Create
+    const handleAdd = () => {
+        setSelectedUser(null)
+        setOpenModal(true)
+    }
+
+    // Edit
+    const handleEdit = (data) => {
+        setSelectedUser(data)
+        setOpenModal(true)
+    }
+
+    // Create / Update API
+    const handleSave = async (formData) => {
+        try {
+            setIsSubmitting(true)
+
+            if (selectedUser) {
+                await api.patch(`/users/${selectedUser.id}`, formData)
+
+                toast.success('User updated successfully')
+            } else {
+                await api.post('/users', formData)
+
+                toast.success('User created successfully')
+            }
+            setOpenModal(false)
+            setSelectedUser(null)
+
+            await fetchUsers()
+        } catch (error) {
+            toast.error(error.response?.data?.message || error.message)
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
+    const userFields = [
+        {
+            name: 'name',
+            label: 'User Name',
+            type: 'text',
+            placeholder: 'Enter user name',
+            required: true,
+        },
+        {
+            name: 'email',
+            label: 'Email',
+            type: 'text',
+            placeholder: 'Enter user email',
+            required: true,
+        },
+        {
+            name: 'phone',
+            label: 'Phone Number',
+            type: 'text',
+            placeholder: 'Enter phone number',
+        },
+        {
+            name: 'role',
+            label: 'Role',
+            type: 'select',
+            placeholder: 'Select Role',
+            options: [
+                {
+                    name: 'superadmin',
+                    label: 'Superadmin',
+                },
+                {
+                    name: 'admin',
+                    label: 'Admin',
+                },
+            ],
+            required: true,
+        },
+        {
+            name: 'is_active',
+            label: 'Active',
+            type: 'select',
+            placeholder: 'Select Active',
+            options: [
+                {
+                    name: 'true',
+                    label: 'active',
+                },
+                {
+                    name: 'false',
+                    label: 'deactive',
+                },
+            ],
+            required: true,
+        },
+    ]
+
+    const confirmDelete = async (data) => {
+        setOpenAlertModal(true)
+        setSelectedDeleteItem(data)
+    }
+
+    const handleDelete = async () => {
+        try {
+            const response = await api.delete(`/users/${selectedDeleteItem.id}`)
+            setUsers((prev) =>
+                prev.filter((user) => user.id !== selectedDeleteItem.id),
+            )
+
+            toast.success('User deleted successfully')
+            setOpenAlertModal(false)
+            setSelectedDeleteItem(null)
+        } catch (error) {
+            toast.error(error.message)
+        }
+    }
+
+    return (
+        <div>
+            <h1 className="text-2xl font-bold mb-5">Users</h1>
+
+            <DataTable
+                columns={columns}
+                data={users}
+                addButtonLabel={'Add User'}
+                onAdd={handleAdd}
+                onEdit={handleEdit}
+                onDelete={confirmDelete}
+            />
+            <DynamicFormDialog
+                title={selectedUser ? 'Edit User' : 'Create User'}
+                description={
+                    selectedUser
+                        ? 'Update the user information.'
+                        : 'Fill in the details to create a new user.'
+                }
+                open={openModal}
+                setOpen={setOpenModal}
+                fields={userFields}
+                initialValues={selectedUser || {}}
+                onSubmit={handleSave}
+                submitLabel={selectedUser ? 'Update' : 'Create'}
+                isSubmitting={isSubmitting}
+            />
+            <AlertModal
+                title={'Are you absolutely sure?'}
+                description={''}
+                open={openAlertModal}
+                setOpen={setOpenAlertModal}
+                handleDelete={handleDelete}
+            />
+        </div>
+    )
 }
 
 export default User
