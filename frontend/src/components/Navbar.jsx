@@ -3,6 +3,7 @@ import {
     ChevronFirst,
     ChevronLast,
     LayoutGrid,
+    LogOut,
     ShoppingCart,
     User,
     Users,
@@ -73,6 +74,12 @@ const navData = [
         name: 'User',
         link: '/users',
         icon: <User />,
+    },
+    {
+        id: 6,
+        name: 'Logout',
+        link: '/logout',
+        icon: <LogOut />,
     },
 ]
 
