@@ -9,38 +9,83 @@ import {
     Users,
 } from 'lucide-react'
 import React, { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import AlertModal from './AlertModal'
+import { toast } from 'react-toastify'
+import api from '@/api/axios'
 
 function Navbar() {
     const [expanded, setExpanded] = useState(false)
+    const [open, setOpen] = useState(false)
+    const navigate = useNavigate()
+
+    function confirmLogout() {
+        setOpen(true)
+    }
+
+    async function handleLogout() {
+        try {
+            const response = await api.post('/auth/logout')
+
+            toast.success('Logout Successfully')
+            navigate('/login', { replace: true })
+        } catch (error) {
+            toast.error(error.message)
+            console.error('Error : ', error)
+        }
+    }
+
     return (
-        <nav
-            className={`h-screen shadow-sm transition-all duration-300 ${
-                expanded ? 'w-50' : 'w-16'
-            }`}
-        >
-            <button
-                onClick={() => setExpanded(!expanded)}
-                className={` flex items-center gap-3 hover:bg-gray-900 hover:text-gray-300 p-3 ${
-                    expanded ? 'w-16' : 'justify-center w-full'
+        <div>
+            <nav
+                className={`h-screen shadow-sm transition-all duration-300 ${
+                    expanded ? 'w-50' : 'w-16'
                 }`}
             >
-                {expanded ? <ChevronFirst /> : <ChevronLast />}
-            </button>
+                <button
+                    onClick={() => setExpanded(!expanded)}
+                    className={` flex items-center gap-3 hover:bg-gray-900 hover:text-gray-300 p-3 ${
+                        expanded ? 'w-16' : 'justify-center w-full'
+                    }`}
+                >
+                    {expanded ? <ChevronFirst /> : <ChevronLast />}
+                </button>
 
-            {navData.map((data) => (
-                <Link to={data.link} key={data.id}>
-                    <button
-                        className={`w-full flex items-center gap-3 hover:bg-gray-900 hover:text-gray-300 p-3 ${
-                            expanded ? '' : 'justify-center'
-                        }`}
-                    >
-                        {data.icon}
-                        {expanded && <span>{data.name}</span>}
-                    </button>
-                </Link>
-            ))}
-        </nav>
+                {navData.map((data) =>
+                    data.name === 'Logout' ? (
+                        <button
+                            className={`w-full flex items-center gap-3 hover:bg-gray-900 hover:text-gray-300 p-3 ${
+                                expanded ? '' : 'justify-center'
+                            }`}
+                            key={data.id}
+                            onClick={confirmLogout}
+                        >
+                            {data.icon}
+                            {expanded && <span>{data.name}</span>}
+                        </button>
+                    ) : (
+                        <Link to={data.link} key={data.id}>
+                            <button
+                                className={`w-full flex items-center gap-3 hover:bg-gray-900 hover:text-gray-300 p-3 ${
+                                    expanded ? '' : 'justify-center'
+                                }`}
+                            >
+                                {data.icon}
+                                {expanded && <span>{data.name}</span>}
+                            </button>
+                        </Link>
+                    ),
+                )}
+            </nav>
+            <AlertModal
+                title={'Are you sure you want to logout?'}
+                description={''}
+                open={open}
+                setOpen={setOpen}
+                handleFunction={handleLogout}
+                actionButton={'Logout'}
+            />
+        </div>
     )
 }
 
@@ -78,7 +123,6 @@ const navData = [
     {
         id: 6,
         name: 'Logout',
-        link: '/logout',
         icon: <LogOut />,
     },
 ]

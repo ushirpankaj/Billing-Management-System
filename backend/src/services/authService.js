@@ -81,7 +81,6 @@ exports.refresh = async (refreshToken) => {
         where: {
             id: decoded.sid,
             user_id: decoded.sub,
-            // refresh_token_hash: hashToken(refreshToken),
             revoked_at: null,
             expires_at: {
                 [Op.gt]: new Date(),
@@ -125,7 +124,6 @@ exports.logout = async (refreshToken) => {
         where: {
             id: decoded.sid,
             user_id: decoded.sub,
-            refresh_token_hash: hashToken(refreshToken),
             revoked_at: null,
         },
     })

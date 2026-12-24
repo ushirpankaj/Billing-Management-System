@@ -165,7 +165,8 @@ function Product() {
                 description={''}
                 open={openAlertModal}
                 setOpen={setOpenAlertModal}
-                handleDelete={handleDelete}
+                handleFunction={handleDelete}
+                actionButton={'delete'}
             />
         </div>
     )

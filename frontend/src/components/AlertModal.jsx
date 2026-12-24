@@ -10,7 +10,14 @@ import {
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 
-function AlertModal({ title, description, open, setOpen, handleDelete }) {
+function AlertModal({
+    title,
+    description,
+    open,
+    setOpen,
+    handleFunction,
+    actionButton,
+}) {
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogContent>
@@ -22,8 +29,8 @@ function AlertModal({ title, description, open, setOpen, handleDelete }) {
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleDelete}>
-                        Continue
+                    <AlertDialogAction onClick={handleFunction}>
+                        {actionButton}
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>

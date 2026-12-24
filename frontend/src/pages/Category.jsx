@@ -143,7 +143,8 @@ function Category() {
                 description={''}
                 open={openAlertModal}
                 setOpen={setOpenAlertModal}
-                handleDelete={handleDelete}
+                handleFunction={handleDelete}
+                actionButton={'Delete'}
             />
         </div>
     )
