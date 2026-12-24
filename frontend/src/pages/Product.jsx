@@ -13,6 +13,7 @@ function Product() {
     const [selectedDeleteItem, setSelectedDeleteItem] = useState(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [selectedProduct, setSelectedProduct] = useState(null)
+    const [categories, setCategories] = useState([])
 
     const fetchProducts = async () => {
         try {
@@ -23,8 +24,23 @@ function Product() {
         }
     }
 
+    const fetchCategories = async () => {
+        try {
+            const response = await api.get('/categories')
+
+            const filteredCategories = response.data.data.map((data) => ({
+                value: data.id,
+                label: data.name,
+            }))
+            setCategories(filteredCategories)
+        } catch (error) {
+            toast.error(error.message)
+        }
+    }
+
     useEffect(() => {
         fetchProducts()
+        fetchCategories()
     }, [])
 
     const columns = generateColumns(products, ['id', 'createdAt', 'updatedAt'])
@@ -87,6 +103,7 @@ function Product() {
             type: 'select',
             placeholder: 'Enter category',
             required: true,
+            options: categories,
         },
         {
             name: 'price',

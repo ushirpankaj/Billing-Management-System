@@ -24,6 +24,7 @@ function DynamicFormDialog({
     isSubmitting = false,
 }) {
     const [formData, setFormData] = useState({})
+    const [errors, setErrors] = useState({})
 
     useEffect(() => {
         if (open) {
@@ -35,18 +36,108 @@ function DynamicFormDialog({
             })
 
             setFormData(defaultValues)
+            setErrors({})
         }
     }, [open, initialValues, fields])
 
     const handleChange = (name, value, type) => {
+        if (type === 'tel') {
+            value = value.replace(/\D/g, '')
+        }
+        const updatedValue =
+            type === 'number' && value !== '' ? Number(value) : value
+
         setFormData((prev) => ({
             ...prev,
-            [name]: type === 'number' && value !== '' ? Number(value) : value,
+            [name]: updatedValue,
         }))
+
+        setErrors((prev) => ({
+            ...prev,
+            [name]: '',
+        }))
+    }
+
+    const validateForm = () => {
+        const newErrors = {}
+
+        fields.forEach((field) => {
+            const value = formData[field.name]
+            const rules = field.validation || {}
+
+            // Required validation
+            if (field.required) {
+                if (
+                    field.type === 'checkbox'
+                        ? !value
+                        : value === '' || value === null || value === undefined
+                ) {
+                    newErrors[field.name] = `${field.label} is required`
+                    return
+                }
+            }
+
+            // Skip optional empty fields
+            if (value === '' || value === null || value === undefined) {
+                return
+            }
+
+            // Minimum length
+            if (rules.minLength && String(value).length < rules.minLength) {
+                newErrors[field.name] =
+                    `Minimum ${rules.minLength} characters required`
+            }
+
+            // Maximum length
+            if (rules.maxLength && String(value).length > rules.maxLength) {
+                newErrors[field.name] =
+                    `Maximum ${rules.maxLength} characters allowed`
+            }
+
+            // Minimum number
+            if (rules.min !== undefined && Number(value) < rules.min) {
+                newErrors[field.name] = `Minimum value should be ${rules.min}`
+            }
+
+            // Maximum number
+            if (rules.max !== undefined && Number(value) > rules.max) {
+                newErrors[field.name] = `Maximum value should be ${rules.max}`
+            }
+
+            // Email validation
+            if (
+                field.type === 'email' &&
+                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+            ) {
+                newErrors[field.name] = 'Enter a valid email address'
+            }
+
+            // Custom validation
+            if (rules.pattern && !rules.pattern.test(String(value))) {
+                newErrors[field.name] = rules.patternMessage || 'Invalid format'
+            }
+
+            if (rules.validate) {
+                const customError = rules.validate(value, formData)
+
+                if (customError) {
+                    newErrors[field.name] = customError
+                }
+            }
+        })
+
+        setErrors(newErrors)
+
+        return Object.keys(newErrors).length === 0
     }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+
+        const isValid = validateForm()
+
+        if (!isValid) return
+
         await onSubmit(formData)
     }
 
@@ -133,7 +224,7 @@ function DynamicFormDialog({
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>{description}</DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div className="grid gap-4 py-4">
                         {fields.map((field) => (
                             <div key={field.name} className="grid gap-2">
@@ -146,6 +237,12 @@ function DynamicFormDialog({
                                 </Label>
 
                                 {renderField(field)}
+
+                                {errors[field.name] && (
+                                    <p className="text-sm text-red-500">
+                                        {errors[field.name]}
+                                    </p>
+                                )}
                             </div>
                         ))}
                     </div>

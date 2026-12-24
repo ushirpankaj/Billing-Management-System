@@ -45,6 +45,7 @@ function User() {
     const handleSave = async (formData) => {
         try {
             setIsSubmitting(true)
+            formData.phone = String(formData.phone)
 
             if (selectedUser) {
                 await api.patch(`/users/${selectedUser.id}`, formData)
@@ -84,8 +85,14 @@ function User() {
         {
             name: 'phone',
             label: 'Phone Number',
-            type: 'text',
+            type: 'tel',
             placeholder: 'Enter phone number',
+            validation: {
+                minLength: 10,
+                maxLength: 10,
+                pattern: /^\d{10}$/,
+                patternMessage: 'Enter exactly 10 digits',
+            },
         },
         {
             name: 'role',
@@ -94,29 +101,12 @@ function User() {
             placeholder: 'Select Role',
             options: [
                 {
-                    name: 'superadmin',
+                    value: 'superadmin',
                     label: 'Superadmin',
                 },
                 {
-                    name: 'admin',
+                    value: 'admin',
                     label: 'Admin',
-                },
-            ],
-            required: true,
-        },
-        {
-            name: 'is_active',
-            label: 'Active',
-            type: 'select',
-            placeholder: 'Select Active',
-            options: [
-                {
-                    name: 'true',
-                    label: 'active',
-                },
-                {
-                    name: 'false',
-                    label: 'deactive',
                 },
             ],
             required: true,

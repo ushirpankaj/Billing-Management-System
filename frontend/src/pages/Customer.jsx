@@ -29,7 +29,7 @@ function Customer() {
         fetchCustomers()
     }, [])
 
-    const columns = generateColumns(customers, ['createdAt', 'updatedAt'])
+    const columns = generateColumns(customers, ['id', 'createdAt', 'updatedAt'])
 
     // Create
     const handleAdd = () => {
@@ -53,7 +53,7 @@ function Customer() {
 
                 toast.success('Customer updated successfully')
             } else {
-                await api.post('/categories', formData)
+                await api.post('/customers', formData)
 
                 toast.success('Customer created successfully')
             }
@@ -86,9 +86,15 @@ function Customer() {
         {
             name: 'phone',
             label: 'Phone Number',
-            type: 'text',
+            type: 'tel',
             placeholder: 'Enter phone number',
             required: true,
+            validation: {
+                minLength: 10,
+                maxLength: 10,
+                pattern: /^\d{10}$/,
+                patternMessage: 'Enter exactly 10 digits',
+            },
         },
     ]
 
