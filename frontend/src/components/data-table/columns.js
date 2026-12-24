@@ -10,6 +10,7 @@ export function generateColumns(data, exclude = []) {
         .map((key) =>
             columnHelper.accessor(key, {
                 header: key
+                    .replace(/_/g, ' ')
                     .replace(/([A-Z])/g, ' $1')
                     .replace(/^./, (str) => str.toUpperCase()),
             }),
