@@ -117,3 +117,29 @@ exports.refresh = async (refreshToken) => {
         user: { name: user.name, email: user.email },
     }
 }
+
+exports.logout = async (refreshToken) => {
+    const decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET)
+
+    const session = await db.Session.findOne({
+        where: {
+            id: decoded.sid,
+            user_id: decoded.sub,
+            refresh_token_hash: hashToken(refreshToken),
+            revoked_at: null,
+        },
+    })
+
+    if (!session) {
+        throw apiError(404, 'session not found')
+    }
+
+    const updateSession = await db.Session.update(
+        {
+            revoked_at: new Date(),
+        },
+        { where: { id: session.id } },
+    )
+
+    return updateSession
+}

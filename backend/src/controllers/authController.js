@@ -1,7 +1,7 @@
 const { apiError } = require('../utils/response')
 const { registerSchema } = require('../validators/authValidation')
 const authService = require('../services/authService')
-const { setRefreshCookie } = require('../utils/cookie')
+const { setRefreshCookie, clearRefreshCookie } = require('../utils/cookie')
 
 exports.register = async (req, res, next) => {
     try {
@@ -66,6 +66,26 @@ exports.refresh = async (req, res, next) => {
         return res.status(200).json({
             accessToken: newAccessToken,
             user,
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+exports.logout = async (req, res, next) => {
+    try {
+        const refreshToken = req.cookies.refreshToken
+
+        if (!refreshToken) {
+            throw apiError(401, 'refresh token missing')
+        }
+
+        await authService.logout(refreshToken)
+        clearRefreshCookie(res)
+
+        return res.status(200).json({
+            success: true,
+            message: 'Logout Successfully',
         })
     } catch (error) {
         next(error)
