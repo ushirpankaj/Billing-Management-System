@@ -1,6 +1,26 @@
 const userService = require('../services/userService')
 const { apiError } = require('../utils/response')
-const { updateSchema } = require('../validators/userValidation')
+const { createOrUpdateSchema } = require('../validators/userValidation')
+
+exports.create = async (req, res, next) => {
+    try {
+        const { error, value } = createOrUpdateSchema.validate(req.body)
+
+        if (error) {
+            throw apiError(400, error)
+        }
+
+        const user = await userService.create(value)
+
+        return res.status(201).json({
+            success: true,
+            message: 'User Created Successfully',
+            data: user,
+        })
+    } catch (error) {
+        next(error)
+    }
+}
 
 exports.getAll = async (req, res, next) => {
     try {
@@ -32,7 +52,7 @@ exports.getById = async (req, res, next) => {
 
 exports.update = async (req, res, next) => {
     try {
-        const { error, value } = updateSchema.validate(req.body)
+        const { error, value } = createOrUpdateSchema.validate(req.body)
 
         if (error) {
             throw apiError(400, error)
@@ -53,7 +73,7 @@ exports.delete = async (req, res, next) => {
     try {
         const { id } = req.params
 
-        const deleted = await userService.delete(id)
+        const deleted = await userService.delete(id, req.user.id)
 
         return res.status(200).json({
             success: true,
