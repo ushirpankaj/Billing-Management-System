@@ -7,7 +7,9 @@ exports.create = async (data) => {
 }
 
 exports.getAll = async () => {
-    return await db.Customer.findAll()
+    return await db.Customer.findAll({
+        order: [['updated_at', 'DESC']],
+    })
 }
 
 exports.getById = async (id) => {

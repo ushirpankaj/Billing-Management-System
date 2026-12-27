@@ -15,6 +15,7 @@ exports.getAll = async () => {
                 attributes: ['name'],
             },
         ],
+        order: [['updated_at', 'DESC']],
     })
 }
 

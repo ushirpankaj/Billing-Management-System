@@ -21,7 +21,9 @@ exports.create = async (data) => {
 }
 
 exports.getAll = async () => {
-    return await db.User.unscoped().findAll()
+    return await db.User.unscoped().findAll({
+        order: [['updated_at', 'DESC']],
+    })
 }
 
 exports.getById = async (id) => {
