@@ -14,7 +14,7 @@ module.exports = (sequelize, DataTypes) => {
             })
 
             User.hasMany(models.Invoice, {
-                foreignKey: 'invoice_id',
+                foreignKey: 'user_id',
                 as: 'invoices',
             })
         }

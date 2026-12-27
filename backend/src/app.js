@@ -8,6 +8,7 @@ const userRoutes = require('./routes/userRoutes')
 const customerRoutes = require('./routes/customerRoutes')
 const categoryRoutes = require('./routes/categoryRoutes')
 const productRoutes = require('./routes/productRoutes')
+const invoiceRoutes = require('./routes/invoiceRoutes')
 const authenticate = require('./middleware/authMiddleware')
 
 app.use(express.json())
@@ -26,6 +27,7 @@ app.use('/api/users', userRoutes)
 app.use('/api/customers', customerRoutes)
 app.use('/api/categories', categoryRoutes)
 app.use('/api/products', productRoutes)
+app.use('/api/invoices', invoiceRoutes)
 
 app.use(errorMiddleware)
 
