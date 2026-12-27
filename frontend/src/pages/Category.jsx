@@ -19,7 +19,7 @@ function Category() {
             const response = await api.get('/categories')
             setCategories(response.data.data)
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.response?.data?.message || error.message)
         }
     }
 
@@ -107,7 +107,7 @@ function Category() {
             setOpenAlertModal(false)
             setSelectedDeleteItem(null)
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.response?.data?.message || error.message)
         }
     }
 

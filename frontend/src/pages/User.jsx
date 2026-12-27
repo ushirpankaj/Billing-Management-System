@@ -19,7 +19,7 @@ function User() {
             const response = await api.get('/users')
             setUsers(response.data.data)
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.response?.data?.message || error.message)
         }
     }
 
@@ -81,6 +81,7 @@ function User() {
             type: 'text',
             placeholder: 'Enter user email',
             required: true,
+            disabled: true,
         },
         {
             name: 'phone',
@@ -129,7 +130,7 @@ function User() {
             setOpenAlertModal(false)
             setSelectedDeleteItem(null)
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.response?.data?.message || error.message)
         }
     }
 

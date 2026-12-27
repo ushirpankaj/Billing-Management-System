@@ -20,7 +20,7 @@ function Customer() {
             setCustomers(response.data.data)
         } catch (error) {
             if (error.message) {
-                toast.error(error.message)
+                toast.error(error.response?.data?.message || error.message)
             }
         }
     }
@@ -118,7 +118,7 @@ function Customer() {
             setOpenAlertModal(false)
             setSelectedDeleteItem(null)
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.response?.data?.message || error.message)
         }
     }
 

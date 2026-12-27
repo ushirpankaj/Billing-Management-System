@@ -20,7 +20,7 @@ function Product() {
             const response = await api.get('/products')
             setProducts(response.data.data)
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.response?.data?.message || error.message)
         }
     }
 
@@ -34,7 +34,7 @@ function Product() {
             }))
             setCategories(filteredCategories)
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.response?.data?.message || error.message)
         }
     }
 
@@ -146,7 +146,7 @@ function Product() {
             setOpenAlertModal(false)
             setSelectedDeleteItem(null)
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.response?.data?.message || error.message)
         }
     }
 
