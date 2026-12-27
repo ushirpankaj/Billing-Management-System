@@ -27,7 +27,12 @@ function User() {
         fetchUsers()
     }, [])
 
-    const columns = generateColumns(users, ['id', 'createdAt', 'updatedAt'])
+    const columns = generateColumns(users, [
+        'id',
+        'password_hash',
+        'createdAt',
+        'updatedAt',
+    ])
 
     // Create
     const handleAdd = () => {
@@ -70,8 +75,15 @@ function User() {
     const userFields = [
         {
             name: 'name',
-            label: 'User Name',
+            label: 'Name',
             type: 'text',
+            placeholder: 'Enter user name',
+            required: true,
+        },
+        {
+            name: 'password_hash',
+            label: 'Password',
+            type: 'password',
             placeholder: 'Enter user name',
             required: true,
         },
@@ -81,7 +93,7 @@ function User() {
             type: 'text',
             placeholder: 'Enter user email',
             required: true,
-            disabled: true,
+            disabled: selectedUser,
         },
         {
             name: 'phone',
