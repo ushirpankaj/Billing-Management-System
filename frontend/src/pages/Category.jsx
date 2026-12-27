@@ -27,11 +27,9 @@ function Category() {
         fetchCategories()
     }, [])
 
-    const columns = generateColumns(categories, [
-        'id',
-        'createdAt',
-        'updatedAt',
-    ])
+    const columns = generateColumns(categories, {
+        exclude: ['id', 'createdAt', 'updatedAt'],
+    })
 
     // Create
     const handleAdd = () => {

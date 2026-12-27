@@ -7,7 +7,15 @@ exports.create = async (data) => {
 }
 
 exports.getAll = async () => {
-    return await db.Product.findAll()
+    return await db.Product.findAll({
+        include: [
+            {
+                model: db.Category,
+                as: 'category',
+                attributes: ['name'],
+            },
+        ],
+    })
 }
 
 exports.getById = async (id) => {

@@ -27,12 +27,9 @@ function User() {
         fetchUsers()
     }, [])
 
-    const columns = generateColumns(users, [
-        'id',
-        'password_hash',
-        'createdAt',
-        'updatedAt',
-    ])
+    const columns = generateColumns(users, {
+        exclude: ['id', 'password_hash', 'createdAt', 'updatedAt'],
+    })
 
     // Create
     const handleAdd = () => {

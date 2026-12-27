@@ -29,7 +29,9 @@ function Customer() {
         fetchCustomers()
     }, [])
 
-    const columns = generateColumns(customers, ['id', 'createdAt', 'updatedAt'])
+    const columns = generateColumns(customers, {
+        exclude: ['id', 'createdAt', 'updatedAt'],
+    })
 
     // Create
     const handleAdd = () => {

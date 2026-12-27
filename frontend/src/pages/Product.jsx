@@ -43,7 +43,10 @@ function Product() {
         fetchCategories()
     }, [])
 
-    const columns = generateColumns(products, ['id', 'createdAt', 'updatedAt'])
+    const columns = generateColumns(products, {
+        exclude: ['id', 'category_id', 'createdAt', 'updatedAt'],
+        nested: { category: 'name' },
+    })
 
     // Create
     const handleAdd = () => {
