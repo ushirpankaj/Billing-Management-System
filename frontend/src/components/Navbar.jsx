@@ -4,6 +4,7 @@ import {
     ChevronLast,
     LayoutGrid,
     LogOut,
+    ReceiptText,
     ShoppingCart,
     User,
     Users,
@@ -122,6 +123,12 @@ const navData = [
     },
     {
         id: 6,
+        name: 'Invoice',
+        link: 'invoices',
+        icon: <ReceiptText />,
+    },
+    {
+        id: 7,
         name: 'Logout',
         icon: <LogOut />,
     },

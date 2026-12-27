@@ -10,6 +10,7 @@ import Customer from './pages/Customer'
 import Category from './pages/Category'
 import Product from './pages/Product'
 import User from './pages/User'
+import Invoice from './pages/Invoice'
 
 function App() {
     return (
@@ -57,6 +58,14 @@ function App() {
                             element={
                                 <ProtectedRoute>
                                     <User />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route
+                            path="/invoices"
+                            element={
+                                <ProtectedRoute>
+                                    <Invoice />
                                 </ProtectedRoute>
                             }
                         />
