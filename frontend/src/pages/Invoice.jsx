@@ -20,6 +20,15 @@ function Invoice() {
     const [invoices, setInvoices] = useState([])
     const [customers, setCustomers] = useState([])
     const [products, setProducts] = useState([])
+    const [formData, setFormData] = useState({
+        customer_id: '',
+        items: [
+            {
+                product_id: '',
+                quantity: '',
+            },
+        ],
+    })
     const [openModal, setOpenModal] = useState(false)
 
     const fetchInvoices = async () => {
@@ -61,8 +70,90 @@ function Invoice() {
 
     // Create
     const handleAdd = () => {
+        setFormData({
+            customer_id: '',
+            items: [
+                {
+                    product_id: '',
+                    quantity: '',
+                },
+            ],
+        })
         setOpenModal(true)
     }
+
+    const handleCustomerChange = (e) => {
+        setFormData((prev) => ({
+            ...prev,
+            customer_id: e.target.value,
+        }))
+    }
+
+    const handleProductChange = (oldProductId, e) => {
+        const value = e.target.value
+
+        setFormData((prev) => ({
+            ...prev,
+            items: prev.items.map((item) =>
+                item.product_id === oldProductId
+                    ? { ...item, product_id: value }
+                    : item,
+            ),
+        }))
+    }
+
+    const handleQuantityChange = (productId, e) => {
+        const { value } = e.target
+
+        setFormData((prev) => ({
+            ...prev,
+            items: prev.items.map((item) =>
+                item.product_id === productId
+                    ? { ...item, quantity: value }
+                    : item,
+            ),
+        }))
+    }
+
+    const addItem = () => {
+        setFormData((prev) => ({
+            ...prev,
+            items: [
+                ...prev.items,
+                {
+                    product_id: '',
+                    quantity: '',
+                },
+            ],
+        }))
+    }
+
+    const removeItem = (itemId) => {
+        setFormData((prev) => ({
+            ...prev,
+            items: prev.items.filter((item) => item.product_id !== itemId),
+        }))
+    }
+
+    const handleSubmit = (e) => {
+        e.preventDefault()
+
+        console.log(formData)
+        // setOpenModal(false)
+        // setFormData({
+        //     customer_id: '',
+        //     items: [
+        //         {
+        //             product_id: '',
+        //             quantity: '',
+        //         },
+        //     ],
+        // })
+    }
+
+    const selectedProductIds = formData.items
+        .map((item) => item.product_id)
+        .filter(Boolean)
 
     return (
         <div>
@@ -80,7 +171,7 @@ function Invoice() {
                     <DialogHeader>
                         <DialogTitle>Create Invoice</DialogTitle>
                     </DialogHeader>
-                    <div className="space-y-2">
+                    <form onSubmit={handleSubmit} className="space-y-2">
                         {/* Customer */}
                         <div className="grid gap-2">
                             <Label htmlFor="customer">
@@ -89,13 +180,14 @@ function Invoice() {
 
                             <select
                                 id="customer"
+                                name="customer_id"
                                 required
-                                onChange={(e) =>
-                                    handleChange('customer_id', e.target.value)
-                                }
+                                onChange={handleCustomerChange}
                                 className="h-10 w-60 rounded-md border border-input bg-background px-3 text-sm shadow-sm outline-none focus:ring-2 focus:ring-ring"
                             >
-                                <option value="">Select Customer</option>
+                                <option value={formData.customer_id}>
+                                    Select Customer
+                                </option>
 
                                 {customers?.map((option) => (
                                     <option key={option.id} value={option.id}>
@@ -105,66 +197,87 @@ function Invoice() {
                             </select>
                         </div>
 
-                        {/* Product and Quantity */}
-                        <form className="flex flex-col sm:flex-row gap-2 items-start sm:items-end">
-                            <div className="grid gap-2">
-                                <Label htmlFor="product">
-                                    Product{' '}
-                                    <span className="text-red-500">*</span>
-                                </Label>
+                        <div className="space-y-4">
+                            <h3 className="font-semibold">Invoice Items</h3>
 
-                                <select
-                                    id="product"
-                                    required
-                                    onChange={(e) =>
-                                        handleChange(
-                                            'product_id',
-                                            e.target.value,
-                                        )
-                                    }
-                                    className="h-10 w-60 rounded-md border border-input bg-background px-3 text-sm shadow-sm outline-none focus:ring-2 focus:ring-ring"
+                            {formData.items.map((item, index) => (
+                                <div
+                                    key={index}
+                                    className="grid grid-cols-1 sm:grid-cols-4 gap-3 border p-4 rounded-lg"
                                 >
-                                    <option value="">Select Product</option>
+                                    <select
+                                        id="product"
+                                        required
+                                        name="product_id"
+                                        value={item.product_id}
+                                        className="border h-8 rounded-md"
+                                        onChange={(e) =>
+                                            handleProductChange(
+                                                item.product_id,
+                                                e,
+                                            )
+                                        }
+                                    >
+                                        <option value="">Select Product</option>
 
-                                    {products?.map((option) => (
-                                        <option
-                                            key={option.id}
-                                            value={option.id}
-                                        >
-                                            {option.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+                                        {products
+                                            .filter(
+                                                (product) =>
+                                                    !selectedProductIds.includes(
+                                                        String(product.id),
+                                                    ) ||
+                                                    String(product.id) ===
+                                                        String(item.product_id),
+                                            )
+                                            ?.map((option) => (
+                                                <option
+                                                    key={option.id}
+                                                    value={option.id}
+                                                >
+                                                    {option.name}
+                                                </option>
+                                            ))}
+                                    </select>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="quantity">
-                                    Quantity{' '}
-                                    <span className="text-red-500">*</span>
-                                </Label>
+                                    <Input
+                                        type="number"
+                                        min="1"
+                                        placeholder="Quantity"
+                                        name="quantity"
+                                        value={item.quantity}
+                                        required
+                                        onChange={(e) =>
+                                            handleQuantityChange(
+                                                item.product_id,
+                                                e,
+                                            )
+                                        }
+                                    />
 
-                                <Input
-                                    id="quantity"
-                                    type="number"
-                                    min="1"
-                                    placeholder="Enter quantity"
-                                    className="h-10 w-60"
-                                    required
-                                    onChange={(e) =>
-                                        handleChange('quantity', e.target.value)
-                                    }
-                                />
-                            </div>
+                                    <Button
+                                        type="button"
+                                        variant="destructive"
+                                        onClick={() =>
+                                            removeItem(item.product_id)
+                                        }
+                                        disabled={formData.items.length === 1}
+                                    >
+                                        Remove
+                                    </Button>
+                                </div>
+                            ))}
 
                             <Button
                                 type="button"
                                 variant="outline"
-                                className="h-10"
+                                onClick={addItem}
                             >
-                                Add Product
+                                + Add Item
                             </Button>
-                        </form>
-                    </div>
+                        </div>
+
+                        <Button type="submit">Save Invoice</Button>
+                    </form>
                 </DialogContent>
             </Dialog>
         </div>
