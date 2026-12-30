@@ -65,24 +65,6 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.DECIMAL(12, 2),
                 allowNull: false,
             },
-            paid_amount: {
-                type: DataTypes.DECIMAL(12, 2),
-                allowNull: false,
-            },
-            due_amount: {
-                type: DataTypes.DECIMAL(12, 2),
-                allowNull: false,
-            },
-            status: {
-                type: DataTypes.ENUM(
-                    'draft',
-                    'unpaid',
-                    'partially_paid',
-                    'paid',
-                    'cancelled',
-                ),
-                allowNull: false,
-            },
         },
         {
             sequelize,
