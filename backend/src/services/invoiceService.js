@@ -1,6 +1,6 @@
 const db = require('../models')
 const { Op } = require('sequelize')
-const apiError = require('../utils/response')
+const { apiError } = require('../utils/response')
 
 exports.create = async (data, user) => {
     const customer = await db.Customer.findByPk(data.customer_id)
@@ -28,25 +28,45 @@ exports.create = async (data, user) => {
         total_amount: 0,
     })
 
-    const invoiceItemBody = data.items.map((item) => {
-        const product = products.find((p) => p.id === item.product_id)
-        return {
-            invoice_id: invoice.id,
-            product_id: product.id,
-            product_name: product.name,
-            quantity: item.quantity,
-            price: item.quantity * Number(product.unit_price),
-            tax_rate: product.tax_rate,
-            tax_amount:
-                item.quantity *
-                Number(product.unit_price * (product.tax_rate / 100)),
-            discount: 0,
-            total:
-                item.quantity *
-                (Number(product.unit_price) +
-                    Number(product.unit_price * (product.tax_rate / 100))),
-        }
-    })
+    const invoiceItemBody = await Promise.all(
+        data.items.map(async (item) => {
+            const product = products.find((p) => p.id === item.product_id)
+
+            if (!product) {
+                throw apiError(404, `Product ${product.name} not found`)
+            }
+
+            // if (Number(product.stock_quantity) < item.quantity) {
+            //     throw apiError(400, `Insufficient stock for ${product.name}`)
+            // }
+
+            const data = {
+                invoice_id: invoice.id,
+                product_id: product.id,
+                product_name: product.name,
+                quantity: item.quantity,
+                price: item.quantity * Number(product.unit_price),
+                tax_rate: product.tax_rate,
+                tax_amount:
+                    item.quantity *
+                    Number(product.unit_price * (product.tax_rate / 100)),
+                discount: 0,
+                total:
+                    item.quantity *
+                    (Number(product.unit_price) +
+                        Number(product.unit_price * (product.tax_rate / 100))),
+            }
+
+            await db.Product.update(
+                {
+                    stock_quantity:
+                        Number(product.stock_quantity) - item.quantity,
+                },
+                { where: { id: product.id } },
+            )
+            return data
+        }),
+    )
 
     const invoiceItems = await db.InvoiceItem.bulkCreate(invoiceItemBody)
 
