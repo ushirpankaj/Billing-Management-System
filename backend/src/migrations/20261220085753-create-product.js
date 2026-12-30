@@ -27,7 +27,7 @@ module.exports = {
                 type: Sequelize.TEXT,
                 allowNull: false,
             },
-            price: {
+            unit_price: {
                 type: Sequelize.DECIMAL(12, 2),
                 allowNull: false,
             },

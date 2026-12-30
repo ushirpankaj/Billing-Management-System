@@ -47,7 +47,7 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.INTEGER,
                 allowNull: false,
             },
-            unit_price: {
+            price: {
                 type: DataTypes.DECIMAL(12, 2),
             },
             tax_rate: {

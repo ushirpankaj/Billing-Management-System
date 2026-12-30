@@ -39,7 +39,7 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.TEXT,
                 allowNull: false,
             },
-            price: {
+            unit_price: {
                 type: DataTypes.DECIMAL(12, 2),
                 allowNull: false,
                 validate: {
