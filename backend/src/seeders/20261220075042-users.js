@@ -7,7 +7,7 @@ module.exports = {
     async up(queryInterface, Sequelize) {
         return queryInterface.bulkInsert('users', [
             {
-                id: uuidv4(),
+                id: '59e6273e-25dd-44c4-86f0-9cb3979dfdd4',
                 name: 'Superadmin',
                 email: 'ushirpankaj98@gmail.com',
                 password_hash: await bcrypt.hash('Pankaj@98', 12),
