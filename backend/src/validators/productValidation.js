@@ -15,7 +15,7 @@ exports.createOrUpdateSchema = Joi.object({
         'any.required': 'Description is required.',
     }),
 
-    price: Joi.number().precision(2).min(0).required().messages({
+    unit_price: Joi.number().precision(2).min(0).required().messages({
         'number.min': 'Price must be greater than or equal to 0.',
         'number.precision': 'Price can have a maximum of 2 decimal places.',
         'any.required': 'Price is required.',

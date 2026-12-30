@@ -109,8 +109,8 @@ function Product() {
             options: categories,
         },
         {
-            name: 'price',
-            label: 'Price',
+            name: 'unit_price',
+            label: 'Unit Price',
             type: 'number',
             placeholder: 'Enter product price',
             required: true,
