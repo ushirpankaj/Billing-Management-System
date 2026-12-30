@@ -1,4 +1,72 @@
 const db = require('../models')
+const { Op } = require('sequelize')
+const apiError = require('../utils/response')
+
+exports.create = async (data, user) => {
+    const customer = await db.Customer.findByPk(data.customer_id)
+
+    if (!customer) {
+        throw apiError(404, 'Customer not found')
+    }
+
+    const productIds = data.items.map((item) => item.product_id)
+
+    if (productIds.length === 0) {
+        throw apiError(400, 'Select atleast 1 product item')
+    }
+
+    const products = await db.Product.findAll({
+        where: { id: productIds },
+    })
+
+    const invoice = await db.Invoice.create({
+        customer_id: data.customer_id,
+        user_id: user.id,
+        sub_total: 0,
+        tax_amount: 0,
+        discount: 0,
+        total_amount: 0,
+    })
+
+    const invoiceItemBody = data.items.map((item) => {
+        const product = products.find((p) => p.id === item.product_id)
+        return {
+            invoice_id: invoice.id,
+            product_id: product.id,
+            product_name: product.name,
+            quantity: item.quantity,
+            price: item.quantity * Number(product.unit_price),
+            tax_rate: product.tax_rate,
+            tax_amount:
+                item.quantity *
+                Number(product.unit_price * (product.tax_rate / 100)),
+            discount: 0,
+            total:
+                item.quantity *
+                (Number(product.unit_price) +
+                    Number(product.unit_price * (product.tax_rate / 100))),
+        }
+    })
+
+    const invoiceItems = await db.InvoiceItem.bulkCreate(invoiceItemBody)
+
+    const invoiceSubTotal = invoiceItems.reduce((sum, item) => {
+        return sum + Number(item.price)
+    }, 0)
+
+    const invoiceTaxAmount = invoiceItems.reduce((sum, item) => {
+        return sum + Number(item.tax_amount)
+    }, 0)
+
+    await db.Invoice.update(
+        {
+            sub_total: invoiceSubTotal,
+            tax_amount: invoiceTaxAmount,
+            total_amount: invoiceSubTotal + invoiceTaxAmount,
+        },
+        { where: { id: invoice.id } },
+    )
+}
 
 exports.getAll = async () => {
     return await db.Invoice.findAll({

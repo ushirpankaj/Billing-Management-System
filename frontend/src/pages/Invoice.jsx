@@ -135,20 +135,17 @@ function Invoice() {
         }))
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault()
 
-        console.log(formData)
-        // setOpenModal(false)
-        // setFormData({
-        //     customer_id: '',
-        //     items: [
-        //         {
-        //             product_id: '',
-        //             quantity: '',
-        //         },
-        //     ],
-        // })
+        try {
+            const response = await api.post('invoices/', formData)
+            toast.success('Invoice created successfully')
+            await fetchInvoices()
+        } catch (error) {
+            toast.error(error.response?.data?.message || error.message)
+        }
+        setOpenModal(false)
     }
 
     const selectedProductIds = formData.items
