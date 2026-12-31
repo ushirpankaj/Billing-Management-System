@@ -2,8 +2,10 @@ const db = require('../models')
 const { Op } = require('sequelize')
 const { apiError } = require('../utils/response')
 
-exports.create = async (data, user) => {
-    const customer = await db.Customer.findByPk(data.customer_id)
+exports.create = async (data, user, transaction) => {
+    const customer = await db.Customer.findByPk(data.customer_id, {
+        transaction,
+    })
 
     if (!customer) {
         throw apiError(404, 'Customer not found')
@@ -17,16 +19,21 @@ exports.create = async (data, user) => {
 
     const products = await db.Product.findAll({
         where: { id: productIds },
+        transaction,
+        lock: transaction.LOCK.UPDATE,
     })
 
-    const invoice = await db.Invoice.create({
-        customer_id: data.customer_id,
-        user_id: user.id,
-        sub_total: 0,
-        tax_amount: 0,
-        discount: 0,
-        total_amount: 0,
-    })
+    const invoice = await db.Invoice.create(
+        {
+            customer_id: data.customer_id,
+            user_id: user.id,
+            sub_total: 0,
+            tax_amount: 0,
+            discount: 0,
+            total_amount: 0,
+        },
+        { transaction },
+    )
 
     const invoiceItemBody = await Promise.all(
         data.items.map(async (item) => {
@@ -36,9 +43,9 @@ exports.create = async (data, user) => {
                 throw apiError(404, `Product ${product.name} not found`)
             }
 
-            // if (Number(product.stock_quantity) < item.quantity) {
-            //     throw apiError(400, `Insufficient stock for ${product.name}`)
-            // }
+            if (Number(product.stock_quantity) < item.quantity) {
+                throw apiError(400, `Insufficient stock for ${product.name}`)
+            }
 
             const data = {
                 invoice_id: invoice.id,
@@ -63,12 +70,15 @@ exports.create = async (data, user) => {
                         Number(product.stock_quantity) - item.quantity,
                 },
                 { where: { id: product.id } },
+                { transaction },
             )
             return data
         }),
     )
 
-    const invoiceItems = await db.InvoiceItem.bulkCreate(invoiceItemBody)
+    const invoiceItems = await db.InvoiceItem.bulkCreate(invoiceItemBody, {
+        transaction,
+    })
 
     const invoiceSubTotal = invoiceItems.reduce((sum, item) => {
         return sum + Number(item.price)
@@ -85,6 +95,7 @@ exports.create = async (data, user) => {
             total_amount: invoiceSubTotal + invoiceTaxAmount,
         },
         { where: { id: invoice.id } },
+        { transaction },
     )
 }
 

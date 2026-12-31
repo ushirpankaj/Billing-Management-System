@@ -1,7 +1,10 @@
 const invoiceService = require('../services/invoiceService')
 const { createInvoiceSchema } = require('../validators/invoiceValidation')
+const db = require('../models')
 
 exports.create = async (req, res, next) => {
+    const transaction = await db.sequelize.transaction()
+
     try {
         const { error, value } = createInvoiceSchema.validate(req.body)
 
@@ -13,7 +16,13 @@ exports.create = async (req, res, next) => {
             })
         }
 
-        const invoice = await invoiceService.create(value, req.user)
+        const invoice = await invoiceService.create(
+            value,
+            req.user,
+            transaction,
+        )
+
+        await transaction.commit()
 
         return res.status(201).json({
             success: true,
@@ -21,6 +30,7 @@ exports.create = async (req, res, next) => {
             data: invoice,
         })
     } catch (error) {
+        await transaction.rollback()
         next(error)
     }
 }
