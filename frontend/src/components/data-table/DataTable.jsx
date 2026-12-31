@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/table'
 
 import { features } from './data-table-features'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, FileDown, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '../ui/button'
 
 export function DataTable({
@@ -20,12 +20,16 @@ export function DataTable({
     onAdd,
     onEdit,
     onDelete,
+    onView,
+    onDownload,
 }) {
     const table = useTable({
         features,
         data,
         columns,
     })
+
+    const hasAction = onEdit || onDelete || onView || onDownload
 
     return (
         <>
@@ -49,7 +53,7 @@ export function DataTable({
                                         )}
                                     </TableHead>
                                 ))}
-                                {data.length > 0 && (
+                                {data.length > 0 && hasAction && (
                                     <TableHead className="text-right">
                                         Actions
                                     </TableHead>
@@ -67,31 +71,69 @@ export function DataTable({
                                             <table.FlexRender cell={cell} />
                                         </TableCell>
                                     ))}
-                                    <TableCell className="text-right">
-                                        <div className="flex justify-end gap-2">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() =>
-                                                    onEdit?.(row.original)
-                                                }
-                                                title="Edit"
-                                            >
-                                                <Pencil className="h-4 w-4" />
-                                            </Button>
+                                    {hasAction && (
+                                        <TableCell className="text-right">
+                                            <div className="flex justify-end gap-2">
+                                                {onEdit && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() =>
+                                                            onEdit?.(
+                                                                row.original,
+                                                            )
+                                                        }
+                                                        title="Edit"
+                                                    >
+                                                        <Pencil className="h-4 w-4" />
+                                                    </Button>
+                                                )}
 
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() =>
-                                                    onDelete?.(row.original)
-                                                }
-                                                title="Delete"
-                                            >
-                                                <Trash2 className="h-4 w-4 text-red-500" />
-                                            </Button>
-                                        </div>
-                                    </TableCell>
+                                                {onDelete && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() =>
+                                                            onDelete?.(
+                                                                row.original,
+                                                            )
+                                                        }
+                                                        title="Delete"
+                                                    >
+                                                        <Trash2 className="h-4 w-4 text-red-500" />
+                                                    </Button>
+                                                )}
+                                                {onView && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() =>
+                                                            onView?.(
+                                                                row.original,
+                                                            )
+                                                        }
+                                                        title="View"
+                                                    >
+                                                        <Eye className="h-4 w-4" />
+                                                    </Button>
+                                                )}
+                                                {onDownload && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() =>
+                                                            onDownload?.(
+                                                                row.original,
+                                                            )
+                                                        }
+                                                        title="Invoice Download"
+                                                    >
+                                                        <FileDown className="h-4 w-4" />
+                                                    </Button>
+                                                )}
+                                            </div>
+                                        </TableCell>
+                                    )}
                                 </TableRow>
                             ))
                         ) : (

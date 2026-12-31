@@ -161,6 +161,7 @@ function Invoice() {
                 data={invoices}
                 addButtonLabel={'Create Invoice'}
                 onAdd={handleAdd}
+                onDownload={() => {}}
             />
 
             <Dialog open={openModal} onOpenChange={setOpenModal}>
