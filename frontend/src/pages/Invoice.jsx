@@ -65,7 +65,7 @@ function Invoice() {
     }, [])
 
     const columns = generateColumns(invoices, {
-        exclude: ['id', 'createdAt', 'updatedAt'],
+        exclude: ['customer_id', 'user_id', 'createdAt', 'updatedAt'],
     })
 
     // Create
