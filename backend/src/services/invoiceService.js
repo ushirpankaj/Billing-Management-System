@@ -22,7 +22,6 @@ exports.create = async (data, user, transaction) => {
     const products = await db.Product.findAll({
         where: { id: productIds },
         transaction,
-        lock: transaction.LOCK.UPDATE,
     })
 
     const invoice = await db.Invoice.create(
@@ -53,6 +52,7 @@ exports.create = async (data, user, transaction) => {
                 invoice_id: invoice.id,
                 product_id: product.id,
                 product_name: product.name,
+                unit_price: product.unit_price,
                 quantity: item.quantity,
                 price: item.quantity * Number(product.unit_price),
                 tax_rate: product.tax_rate,

@@ -33,6 +33,10 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false,
             },
+            unit_price: {
+                type: Sequelize.DECIMAL(12, 2),
+                allowNull: false,
+            },
             quantity: {
                 type: Sequelize.INTEGER,
                 allowNull: false,

@@ -261,7 +261,7 @@ h3 {
                 <td>${index + 1}</td>
                 <td>${item.product_name}</td>
                 <td>${item.quantity}</td>
-                <td>${item.price}</td>
+                <td>${item.unit_price}</td>
                 <td>${item.tax_rate}%</td>
                 <td>${item.price}</td>
             </tr>`,
