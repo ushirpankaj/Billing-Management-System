@@ -6,7 +6,13 @@ exports.create = async (data) => {
     return product
 }
 
-exports.getAll = async (page, limit) => {
+exports.getAll = async () => {
+    return db.Product.findAll({
+        attributes: ['id', 'name'],
+    })
+}
+
+exports.getAllWithPagination = async (page, limit) => {
     const offset = (page - 1) * limit
 
     return await db.Product.findAndCountAll({

@@ -6,7 +6,13 @@ exports.create = async (data) => {
     return category
 }
 
-exports.getAll = async (page, limit) => {
+exports.getAll = async () => {
+    return await db.Category.findAll({
+        attributes: ['id', 'name'],
+    })
+}
+
+exports.getAllWithPagination = async (page, limit) => {
     const offset = (page - 1) * limit
 
     return await db.Category.findAndCountAll({

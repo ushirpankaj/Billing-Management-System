@@ -102,7 +102,7 @@ exports.create = async (data, user, transaction) => {
 exports.getAll = async (page, limit) => {
     const offset = (page - 1) * limit
 
-    return await db.Invoice.findAll({
+    return await db.Invoice.findAndCountAll({
         order: [['updated_at', 'DESC']],
         offset: offset,
         limit: limit,

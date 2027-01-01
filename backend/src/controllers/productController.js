@@ -30,10 +30,19 @@ exports.create = async (req, res, next) => {
 exports.getAll = async (req, res, next) => {
     try {
         const { page, limit } = req.query
-        const { count, rows: products } = await productService.getAll(
-            page,
-            limit,
-        )
+
+        if (!page && !limit) {
+            const products = await productService.getAll()
+
+            return res.status(200).json({
+                success: true,
+                message: 'All products fetched successfully',
+                data: products,
+            })
+        }
+
+        const { count, rows: products } =
+            await productService.getAllWithPagination(page, limit)
 
         return res.status(200).json({
             success: true,

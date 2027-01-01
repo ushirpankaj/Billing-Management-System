@@ -49,7 +49,7 @@ function Product() {
 
     useEffect(() => {
         fetchProducts()
-        // fetchCategories()
+        fetchCategories()
     }, [page, pageSize])
 
     const columns = generateColumns(products, {

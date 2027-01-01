@@ -1,5 +1,6 @@
 const categoryService = require('../services/categoryService')
 const { createOrUpdateSchema } = require('../validators/categoryValidation')
+
 exports.create = async (req, res, next) => {
     try {
         const { error, value } = createOrUpdateSchema.validate(req.body, {
@@ -30,11 +31,18 @@ exports.getAll = async (req, res, next) => {
     try {
         const { page, limit } = req.query
 
-        console.log(limit)
-        const { count, rows: categories } = await categoryService.getAll(
-            page,
-            limit,
-        )
+        if (!page && !limit) {
+            const categories = await categoryService.getAll()
+
+            return res.status(200).json({
+                success: true,
+                message: 'All categories fetched successfully',
+                data: categories,
+            })
+        }
+
+        const { count, rows: categories } =
+            await categoryService.getAllWithPagination(page, limit)
 
         return res.status(200).json({
             success: true,

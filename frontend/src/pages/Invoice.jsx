@@ -2,12 +2,10 @@ import api from '@/api/axios'
 import AlertModal from '@/components/AlertModal'
 import { generateColumns } from '@/components/data-table/columns'
 import { DataTable } from '@/components/data-table/DataTable'
-import DynamicFormDialog from '@/components/DynamicFormDialog'
 import { Button } from '@/components/ui/button'
 import {
     Dialog,
     DialogContent,
-    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog'
@@ -69,8 +67,8 @@ function Invoice() {
 
     useEffect(() => {
         fetchInvoices()
-        // fetchCustomers()
-        // fetchProducts()
+        fetchCustomers()
+        fetchProducts()
     }, [page, pageSize])
 
     const columns = generateColumns(invoices, {

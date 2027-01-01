@@ -31,6 +31,17 @@ exports.create = async (req, res, next) => {
 exports.getAll = async (req, res, next) => {
     try {
         const { page, limit } = req.query
+
+        if (!page && !limit) {
+            const customers = await customerService.getAll()
+
+            return res.status(200).json({
+                success: true,
+                message: 'All customers fetched successfully',
+                data: customers,
+            })
+        }
+
         const { count, rows: customers } = await customerService.getAll(
             page,
             limit,
