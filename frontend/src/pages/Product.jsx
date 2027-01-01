@@ -125,6 +125,13 @@ function Product() {
             required: true,
         },
         {
+            name: 'discounted_unit_price',
+            label: 'Discounted Unit Price',
+            type: 'number',
+            placeholder: 'Enter discounted product price',
+            required: true,
+        },
+        {
             name: 'tax_rate',
             label: 'Tax Rate',
             type: 'number',

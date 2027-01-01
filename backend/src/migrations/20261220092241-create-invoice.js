@@ -33,6 +33,10 @@ module.exports = {
                 type: Sequelize.DECIMAL(12, 2),
                 allowNull: false,
             },
+            discounted_price: {
+                type: Sequelize.DECIMAL(12, 2),
+                allowNull: false,
+            },
             tax_amount: {
                 type: Sequelize.DECIMAL(12, 2),
                 allowNull: false,

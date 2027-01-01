@@ -16,10 +16,23 @@ exports.createOrUpdateSchema = Joi.object({
     }),
 
     unit_price: Joi.number().precision(2).min(0).required().messages({
-        'number.min': 'Price must be greater than or equal to 0.',
-        'number.precision': 'Price can have a maximum of 2 decimal places.',
-        'any.required': 'Price is required.',
+        'number.min': 'Unit Price must be greater than or equal to 0.',
+        'number.precision':
+            'Unit Price can have a maximum of 2 decimal places.',
+        'any.required': 'Unit Price is required.',
     }),
+
+    discounted_unit_price: Joi.number()
+        .precision(2)
+        .min(0)
+        .required()
+        .messages({
+            'number.min':
+                'Discounted Unit Price must be greater than or equal to 0.',
+            'number.precision':
+                'Discounted Unit Price can have a maximum of 2 decimal places.',
+            'any.required': 'Discounted Unit Price is required.',
+        }),
 
     tax_rate: Joi.number().precision(2).min(0).max(100).required().messages({
         'number.min': 'Tax rate cannot be less than 0.',

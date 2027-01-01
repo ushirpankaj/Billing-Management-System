@@ -39,14 +39,14 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.UUID,
                 allowNull: false,
             },
-            product_name: {
-                type: DataTypes.STRING,
-                allowNull: false,
-            },
-            unit_price: {
-                type: DataTypes.DECIMAL(12, 2),
-                allowNull: false,
-            },
+            // product_name: {
+            //     type: DataTypes.STRING,
+            //     allowNull: false,
+            // },
+            // unit_price: {
+            //     type: DataTypes.DECIMAL(12, 2),
+            //     allowNull: false,
+            // },
             quantity: {
                 type: DataTypes.INTEGER,
                 allowNull: false,
@@ -55,15 +55,15 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.DECIMAL(12, 2),
                 allowNull: false,
             },
-            tax_rate: {
+            discounted_price: {
                 type: DataTypes.DECIMAL(12, 2),
                 allowNull: false,
             },
+            // tax_rate: {
+            //     type: DataTypes.DECIMAL(12, 2),
+            //     allowNull: false,
+            // },
             tax_amount: {
-                type: DataTypes.DECIMAL(12, 2),
-                allowNull: false,
-            },
-            discount: {
                 type: DataTypes.DECIMAL(12, 2),
                 allowNull: false,
             },

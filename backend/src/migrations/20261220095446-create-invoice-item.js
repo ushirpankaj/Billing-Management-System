@@ -29,14 +29,14 @@ module.exports = {
                 onUpdate: 'CASCADE',
                 onDelete: 'CASCADE',
             },
-            product_name: {
-                type: Sequelize.STRING,
-                allowNull: false,
-            },
-            unit_price: {
-                type: Sequelize.DECIMAL(12, 2),
-                allowNull: false,
-            },
+            // product_name: {
+            //     type: Sequelize.STRING,
+            //     allowNull: false,
+            // },
+            // unit_price: {
+            //     type: Sequelize.DECIMAL(12, 2),
+            //     allowNull: false,
+            // },
             quantity: {
                 type: Sequelize.INTEGER,
                 allowNull: false,
@@ -45,15 +45,15 @@ module.exports = {
                 type: Sequelize.DECIMAL(12, 2),
                 allowNull: false,
             },
-            tax_rate: {
+            discounted_price: {
                 type: Sequelize.DECIMAL(12, 2),
                 allowNull: false,
             },
+            // tax_rate: {
+            //     type: Sequelize.DECIMAL(12, 2),
+            //     allowNull: false,
+            // },
             tax_amount: {
-                type: Sequelize.DECIMAL(12, 2),
-                allowNull: false,
-            },
-            discount: {
                 type: Sequelize.DECIMAL(12, 2),
                 allowNull: false,
             },

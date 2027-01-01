@@ -249,8 +249,10 @@ h3 {
                 <th>Description</th>
                 <th>Qty</th>
                 <th>Rate</th>
+                <th>Discounted Rate</th>
                 <th>GST</th>
                 <th>Amount</th>
+                <th>Discounted Amount</th>
             </tr>
         </thead>
 
@@ -259,11 +261,13 @@ h3 {
                 (item, index) =>
                     `<tr>
                 <td>${index + 1}</td>
-                <td>${item.product_name}</td>
+                <td>${item.product.name}</td>
                 <td>${item.quantity}</td>
-                <td>${item.unit_price}</td>
-                <td>${item.tax_rate}%</td>
+                <td>${item.product.unit_price}</td>
+                <td>${item.product.discounted_unit_price}</td>
+                <td>${item.product.tax_rate}%</td>
                 <td>${item.price}</td>
+                <td>${item.discounted_price}</td>
             </tr>`,
             )}
         </tbody>
@@ -277,12 +281,12 @@ h3 {
                 <td>₹${invoiceDetails.invoice.sub_total}</td>
             </tr>
             <tr>
-                <td>Tax</td>
-                <td>₹${invoiceDetails.invoice.tax_amount}</td>
-            </tr>
-            <tr>
                 <td>Discount</td>
                 <td>₹${invoiceDetails.invoice.discount}</td>
+            </tr>
+            <tr>
+                <td>Tax</td>
+                <td>₹${invoiceDetails.invoice.tax_amount}</td>
             </tr>
             <tr class="grand-total">
                 <td>Total Amount</td>

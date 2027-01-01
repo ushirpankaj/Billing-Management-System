@@ -32,6 +32,7 @@ exports.create = async (data, user, transaction) => {
             tax_amount: 0,
             discount: 0,
             total_amount: 0,
+            discounted_price: 0,
         },
         { transaction },
     )
@@ -51,19 +52,23 @@ exports.create = async (data, user, transaction) => {
             const data = {
                 invoice_id: invoice.id,
                 product_id: product.id,
-                product_name: product.name,
-                unit_price: product.unit_price,
                 quantity: item.quantity,
                 price: item.quantity * Number(product.unit_price),
-                tax_rate: product.tax_rate,
+                discounted_price:
+                    item.quantity * Number(product.discounted_unit_price),
                 tax_amount:
                     item.quantity *
-                    Number(product.unit_price * (product.tax_rate / 100)),
-                discount: 0,
+                    Number(
+                        product.discounted_unit_price *
+                            (product.tax_rate / 100),
+                    ),
                 total:
                     item.quantity *
-                    (Number(product.unit_price) +
-                        Number(product.unit_price * (product.tax_rate / 100))),
+                    (Number(product.discounted_unit_price) +
+                        Number(
+                            product.discounted_unit_price *
+                                (product.tax_rate / 100),
+                        )),
             }
 
             await db.Product.update(
@@ -85,15 +90,21 @@ exports.create = async (data, user, transaction) => {
         return sum + Number(item.price)
     }, 0)
 
+    const discountedPriceTotal = invoiceItems.reduce((sum, item) => {
+        return sum + Number(item.discounted_price)
+    }, 0)
+
     const invoiceTaxAmount = invoiceItems.reduce((sum, item) => {
         return sum + Number(item.tax_amount)
     }, 0)
 
     await db.Invoice.update(
         {
+            discounted_price: discountedPriceTotal,
+            discount: invoiceSubTotal - discountedPriceTotal,
             sub_total: invoiceSubTotal,
             tax_amount: invoiceTaxAmount,
-            total_amount: invoiceSubTotal + invoiceTaxAmount,
+            total_amount: discountedPriceTotal + invoiceTaxAmount,
         },
         { where: { id: invoice.id }, transaction },
     )
@@ -116,6 +127,13 @@ exports.downloadInvoice = async (id, transaction) => {
     })
     const invoiceItems = await db.InvoiceItem.findAll({
         where: { invoice_id: id },
+        include: [
+            {
+                model: db.Product,
+                as: 'product',
+                required: true,
+            },
+        ],
         transaction,
     })
 
