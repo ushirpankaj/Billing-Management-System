@@ -1,6 +1,8 @@
 const db = require('../models')
 const { Op } = require('sequelize')
 const { apiError } = require('../utils/response')
+const { generatePDFInvoice } = require('../utils/pdf')
+const { generateInvoiceHTML } = require('../utils/htmlFormat')
 
 exports.create = async (data, user, transaction) => {
     const customer = await db.Customer.findByPk(data.customer_id, {
@@ -69,8 +71,7 @@ exports.create = async (data, user, transaction) => {
                     stock_quantity:
                         Number(product.stock_quantity) - item.quantity,
                 },
-                { where: { id: product.id } },
-                { transaction },
+                { where: { id: product.id }, transaction },
             )
             return data
         }),
@@ -94,8 +95,7 @@ exports.create = async (data, user, transaction) => {
             tax_amount: invoiceTaxAmount,
             total_amount: invoiceSubTotal + invoiceTaxAmount,
         },
-        { where: { id: invoice.id } },
-        { transaction },
+        { where: { id: invoice.id }, transaction },
     )
 }
 
@@ -103,4 +103,27 @@ exports.getAll = async () => {
     return await db.Invoice.findAll({
         order: [['updated_at', 'DESC']],
     })
+}
+
+exports.downloadInvoice = async (id, transaction) => {
+    const invoice = await db.Invoice.findByPk(id, { transaction })
+    const customer = await db.Customer.findByPk(invoice.customer_id, {
+        transaction,
+    })
+    const invoiceItems = await db.InvoiceItem.findAll({
+        where: { invoice_id: id },
+        transaction,
+    })
+
+    const invoiceDetails = {
+        customer: customer.toJSON(),
+        invoice: invoice.toJSON(),
+        invoiceItems: invoiceItems.map((item) => item.toJSON()),
+    }
+
+    const invoicePdf = await generatePDFInvoice(
+        generateInvoiceHTML(invoiceDetails),
+    )
+
+    return invoicePdf
 }

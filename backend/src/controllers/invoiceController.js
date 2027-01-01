@@ -48,3 +48,24 @@ exports.getAll = async (req, res, next) => {
         next(error)
     }
 }
+
+exports.downloadInvoice = async (req, res, next) => {
+    const transaction = await db.sequelize.transaction()
+    try {
+        const invoicePdf = await invoiceService.downloadInvoice(
+            req.params.id,
+            transaction,
+        )
+
+        res.setHeader('Content-Type', 'application/pdf')
+        res.setHeader('Content-Disposition', 'inline; filename="invoice.pdf"')
+        res.setHeader('Content-Length', invoicePdf.length)
+
+        await transaction.commit()
+
+        return res.status(200).send(invoicePdf)
+    } catch (error) {
+        await transaction.rollback()
+        next(error)
+    }
+}
