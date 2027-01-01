@@ -24,12 +24,19 @@ exports.create = async (req, res, next) => {
 
 exports.getAll = async (req, res, next) => {
     try {
-        const users = await userService.getAll()
+        const { page, limit } = req.query
+        const { count, rows: users } = await userService.getAll(page, limit)
 
         return res.status(200).json({
             success: true,
             message: 'All users fetched successfully',
             data: users,
+            pagination: {
+                totalRecords: count,
+                totalPages: Math.ceil(count / limit),
+                currentPage: page,
+                pageSize: limit,
+            },
         })
     } catch (error) {
         next(error)

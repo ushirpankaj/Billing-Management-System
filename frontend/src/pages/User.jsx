@@ -13,11 +13,20 @@ function User() {
     const [selectedDeleteItem, setSelectedDeleteItem] = useState(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [selectedUser, setSelectedUser] = useState(null)
+    const [page, setPage] = useState(1)
+    const [pageSize, setPageSize] = useState(5)
+    const [totalRecords, setTotalRecords] = useState(0)
 
     const fetchUsers = async () => {
         try {
-            const response = await api.get('/users')
+            const response = await api.get('/users', {
+                params: {
+                    page,
+                    limit: pageSize,
+                },
+            })
             setUsers(response.data.data)
+            setTotalRecords(response.data.pagination.totalRecords)
         } catch (error) {
             toast.error(error.response?.data?.message || error.message)
         }
@@ -25,7 +34,7 @@ function User() {
 
     useEffect(() => {
         fetchUsers()
-    }, [])
+    }, [page, pageSize])
 
     const columns = generateColumns(users, {
         exclude: ['id', 'password_hash', 'createdAt', 'updatedAt'],
@@ -154,6 +163,14 @@ function User() {
                 onAdd={handleAdd}
                 onEdit={handleEdit}
                 onDelete={confirmDelete}
+                page={page}
+                pageSize={pageSize}
+                totalRecords={totalRecords}
+                onPageChange={setPage}
+                onPageSizeChange={(size) => {
+                    setPageSize(size)
+                    setPage(1)
+                }}
             />
             <DynamicFormDialog
                 title={selectedUser ? 'Edit User' : 'Create User'}

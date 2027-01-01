@@ -6,8 +6,10 @@ exports.create = async (data) => {
     return product
 }
 
-exports.getAll = async () => {
-    return await db.Product.findAll({
+exports.getAll = async (page, limit) => {
+    const offset = (page - 1) * limit
+
+    return await db.Product.findAndCountAll({
         include: [
             {
                 model: db.Category,
@@ -16,6 +18,8 @@ exports.getAll = async () => {
             },
         ],
         order: [['updated_at', 'DESC']],
+        offset: offset,
+        limit: limit,
     })
 }
 

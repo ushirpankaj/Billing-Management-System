@@ -13,11 +13,17 @@ function Category() {
     const [selectedDeleteItem, setSelectedDeleteItem] = useState(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [selectedCategory, setSelectedCategory] = useState(null)
+    const [page, setPage] = useState(1)
+    const [pageSize, setPageSize] = useState(5)
+    const [totalRecords, setTotalRecords] = useState(0)
 
     const fetchCategories = async () => {
         try {
-            const response = await api.get('/categories')
+            const response = await api.get('/categories', {
+                params: { page, limit: pageSize },
+            })
             setCategories(response.data.data)
+            setTotalRecords(response.data.pagination.totalRecords)
         } catch (error) {
             toast.error(error.response?.data?.message || error.message)
         }
@@ -25,7 +31,7 @@ function Category() {
 
     useEffect(() => {
         fetchCategories()
-    }, [])
+    }, [page, pageSize])
 
     const columns = generateColumns(categories, {
         exclude: ['id', 'createdAt', 'updatedAt'],
@@ -120,6 +126,14 @@ function Category() {
                 onAdd={handleAdd}
                 onEdit={handleEdit}
                 onDelete={confirmDelete}
+                page={page}
+                pageSize={pageSize}
+                totalRecords={totalRecords}
+                onPageChange={setPage}
+                onPageSizeChange={(size) => {
+                    setPageSize(size)
+                    setPage(1)
+                }}
             />
             <DynamicFormDialog
                 title={selectedCategory ? 'Edit Category' : 'Create Category'}

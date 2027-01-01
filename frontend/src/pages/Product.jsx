@@ -14,11 +14,20 @@ function Product() {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [selectedProduct, setSelectedProduct] = useState(null)
     const [categories, setCategories] = useState([])
+    const [page, setPage] = useState(1)
+    const [pageSize, setPageSize] = useState(5)
+    const [totalRecords, setTotalRecords] = useState(0)
 
     const fetchProducts = async () => {
         try {
-            const response = await api.get('/products')
+            const response = await api.get('/products', {
+                params: {
+                    page,
+                    limit: pageSize,
+                },
+            })
             setProducts(response.data.data)
+            setTotalRecords(response.data.pagination.totalRecords)
         } catch (error) {
             toast.error(error.response?.data?.message || error.message)
         }
@@ -40,8 +49,8 @@ function Product() {
 
     useEffect(() => {
         fetchProducts()
-        fetchCategories()
-    }, [])
+        // fetchCategories()
+    }, [page, pageSize])
 
     const columns = generateColumns(products, {
         exclude: ['id', 'category_id', 'createdAt', 'updatedAt'],
@@ -164,6 +173,14 @@ function Product() {
                 onAdd={handleAdd}
                 onEdit={handleEdit}
                 onDelete={confirmDelete}
+                page={page}
+                pageSize={pageSize}
+                totalRecords={totalRecords}
+                onPageChange={setPage}
+                onPageSizeChange={(size) => {
+                    setPageSize(size)
+                    setPage(1)
+                }}
             />
             <DynamicFormDialog
                 title={selectedProduct ? 'Edit Product' : 'Create Product'}

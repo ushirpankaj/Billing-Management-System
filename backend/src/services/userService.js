@@ -20,9 +20,13 @@ exports.create = async (data) => {
     return user
 }
 
-exports.getAll = async () => {
-    return await db.User.unscoped().findAll({
+exports.getAll = async (page, limit) => {
+    const offset = (page - 1) * limit
+
+    return await db.User.unscoped().findAndCountAll({
         order: [['updated_at', 'DESC']],
+        offset: offset,
+        limit: limit,
     })
 }
 

@@ -28,12 +28,24 @@ exports.create = async (req, res, next) => {
 
 exports.getAll = async (req, res, next) => {
     try {
-        const categories = await categoryService.getAll()
+        const { page, limit } = req.query
+
+        console.log(limit)
+        const { count, rows: categories } = await categoryService.getAll(
+            page,
+            limit,
+        )
 
         return res.status(200).json({
             success: true,
             message: 'All categories fetched successfully',
             data: categories,
+            pagination: {
+                totalRecords: count,
+                totalPages: Math.ceil(count / limit),
+                currentPage: page,
+                pageSize: limit,
+            },
         })
     } catch (error) {
         next(error)

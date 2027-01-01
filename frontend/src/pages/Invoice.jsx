@@ -30,11 +30,20 @@ function Invoice() {
         ],
     })
     const [openModal, setOpenModal] = useState(false)
+    const [page, setPage] = useState(1)
+    const [pageSize, setPageSize] = useState(5)
+    const [totalRecords, setTotalRecords] = useState(0)
 
     const fetchInvoices = async () => {
         try {
-            const response = await api.get('/invoices')
+            const response = await api.get('/invoices', {
+                params: {
+                    page,
+                    limit: pageSize,
+                },
+            })
             setInvoices(response.data.data)
+            setTotalRecords(response.data.pagination.totalRecords)
         } catch (error) {
             toast.error(error.response?.data?.message || error.message)
         }
@@ -60,9 +69,9 @@ function Invoice() {
 
     useEffect(() => {
         fetchInvoices()
-        fetchCustomers()
-        fetchProducts()
-    }, [])
+        // fetchCustomers()
+        // fetchProducts()
+    }, [page, pageSize])
 
     const columns = generateColumns(invoices, {
         exclude: ['customer_id', 'user_id', 'createdAt', 'updatedAt'],
@@ -152,7 +161,7 @@ function Invoice() {
         .map((item) => item.product_id)
         .filter(Boolean)
 
-    const handleDownload = async (item) => {
+    const handleDownloadInvoice = async (item) => {
         try {
             const response = await api.get(`invoices/download/${item.id}`, {
                 responseType: 'blob',
@@ -180,7 +189,15 @@ function Invoice() {
                 data={invoices}
                 addButtonLabel={'Create Invoice'}
                 onAdd={handleAdd}
-                onDownload={handleDownload}
+                onDownload={handleDownloadInvoice}
+                page={page}
+                pageSize={pageSize}
+                totalRecords={totalRecords}
+                onPageChange={setPage}
+                onPageSizeChange={(size) => {
+                    setPageSize(size)
+                    setPage(1)
+                }}
             />
 
             <Dialog open={openModal} onOpenChange={setOpenModal}>

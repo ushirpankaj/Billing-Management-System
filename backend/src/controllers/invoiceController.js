@@ -37,12 +37,22 @@ exports.create = async (req, res, next) => {
 
 exports.getAll = async (req, res, next) => {
     try {
-        const invoices = await invoiceService.getAll()
+        const { page, limit } = req.query
+        const { count, rows: invoices } = await invoiceService.getAll(
+            page,
+            limit,
+        )
 
         return res.status(200).json({
             success: true,
             message: 'All invoices fetched successfully',
             data: invoices,
+            pagination: {
+                totalRecords: count,
+                totalPages: Math.ceil(count / limit),
+                currentPage: page,
+                pageSize: limit,
+            },
         })
     } catch (error) {
         next(error)

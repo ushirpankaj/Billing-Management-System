@@ -6,9 +6,13 @@ exports.create = async (data) => {
     return created
 }
 
-exports.getAll = async () => {
-    return await db.Customer.findAll({
+exports.getAll = async (page, limit) => {
+    const offset = (page - 1) * limit
+
+    return await db.Customer.findAndCountAll({
         order: [['updated_at', 'DESC']],
+        offset: offset,
+        limit: limit,
     })
 }
 

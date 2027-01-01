@@ -15,13 +15,18 @@ import { Button } from '../ui/button'
 
 export function DataTable({
     columns,
-    data,
+    data = [],
     addButtonLabel,
     onAdd,
     onEdit,
     onDelete,
     onView,
     onDownload,
+    page = 1,
+    pageSize = 5,
+    totalRecords = 0,
+    onPageChange,
+    onPageSizeChange,
 }) {
     const table = useTable({
         features,
@@ -31,6 +36,11 @@ export function DataTable({
 
     const hasAction = onEdit || onDelete || onView || onDownload
 
+    const totalPages = Math.ceil(totalRecords / pageSize)
+
+    const startRecord = totalRecords === 0 ? 0 : (page - 1) * pageSize + 1
+
+    const endRecord = Math.min(page * pageSize, totalRecords)
     return (
         <>
             <div className="flex justify-end mb-4">
@@ -148,6 +158,64 @@ export function DataTable({
                         )}
                     </TableBody>
                 </Table>
+            </div>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
+                {/* Record information */}
+                <div className="text-sm text-muted-foreground">
+                    Showing {startRecord} to {endRecord} of {totalRecords}{' '}
+                    records
+                </div>
+
+                <div className="flex items-center gap-4">
+                    {/* Page size */}
+                    <div className="flex items-center gap-2">
+                        <span className="text-sm whitespace-nowrap">
+                            Rows per page
+                        </span>
+
+                        <select
+                            value={pageSize}
+                            onChange={(e) =>
+                                onPageSizeChange(Number(e.target.value))
+                            }
+                            className="border rounded-md px-2 py-1 text-sm"
+                        >
+                            {[5, 10, 20, 50].map((size) => (
+                                <option key={size} value={size}>
+                                    {size}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Page navigation */}
+                    <div className="flex items-center gap-2">
+                        <span className="text-sm whitespace-nowrap">
+                            Page {page} of {totalPages}
+                        </span>
+
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onPageChange(page - 1)}
+                            disabled={page <= 1}
+                        >
+                            Previous
+                        </Button>
+
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                                onPageChange(page + 1)
+                                console.log(page)
+                            }}
+                            disabled={page >= totalPages || totalPages === 0}
+                        >
+                            Next
+                        </Button>
+                    </div>
+                </div>
             </div>
         </>
     )

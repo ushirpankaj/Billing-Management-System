@@ -13,11 +13,20 @@ function Customer() {
     const [selectedDeleteItem, setSelectedDeleteItem] = useState(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [selectedCustomer, setSelectedCustomer] = useState(null)
+    const [page, setPage] = useState(1)
+    const [pageSize, setPageSize] = useState(5)
+    const [totalRecords, setTotalRecords] = useState(0)
 
     const fetchCustomers = async () => {
         try {
-            const response = await api.get('/customers')
+            const response = await api.get('/customers', {
+                params: {
+                    page: page,
+                    limit: pageSize,
+                },
+            })
             setCustomers(response.data.data)
+            setTotalRecords(response.data.pagination.totalRecords)
         } catch (error) {
             if (error.message) {
                 toast.error(error.response?.data?.message || error.message)
@@ -27,7 +36,7 @@ function Customer() {
 
     useEffect(() => {
         fetchCustomers()
-    }, [])
+    }, [page, pageSize])
 
     const columns = generateColumns(customers, {
         exclude: ['id', 'createdAt', 'updatedAt'],
@@ -135,6 +144,14 @@ function Customer() {
                 onAdd={handleAdd}
                 onEdit={handleEdit}
                 onDelete={confirmDelete}
+                page={page}
+                pageSize={pageSize}
+                totalRecords={totalRecords}
+                onPageChange={setPage}
+                onPageSizeChange={(size) => {
+                    setPageSize(size)
+                    setPage(1)
+                }}
             />
             <DynamicFormDialog
                 title={selectedCustomer ? 'Edit Customer' : 'Create Customer'}
