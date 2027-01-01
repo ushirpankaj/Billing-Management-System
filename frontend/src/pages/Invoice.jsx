@@ -139,7 +139,7 @@ function Invoice() {
         e.preventDefault()
 
         try {
-            const response = await api.post('invoices/', formData)
+            const response = await api.post('invoices', formData)
             toast.success('Invoice created successfully')
             await fetchInvoices()
         } catch (error) {
@@ -152,6 +152,25 @@ function Invoice() {
         .map((item) => item.product_id)
         .filter(Boolean)
 
+    const handleDownload = async (item) => {
+        try {
+            const response = await api.get(`invoices/download/${item.id}`, {
+                responseType: 'blob',
+            })
+            const pdfBlob = new Blob([response.data], {
+                type: 'application/pdf',
+            })
+            const pdfUrl = URL.createObjectURL(pdfBlob)
+            window.open(pdfUrl, '_blank')
+
+            setTimeout(() => {
+                URL.revokeObjectURL(pdfUrl)
+            }, 60000)
+        } catch (error) {
+            toast.error(error.response?.data?.message || error.message)
+        }
+    }
+
     return (
         <div>
             <h1 className="text-2xl font-bold mb-5">Invoices</h1>
@@ -161,7 +180,7 @@ function Invoice() {
                 data={invoices}
                 addButtonLabel={'Create Invoice'}
                 onAdd={handleAdd}
-                onDownload={() => {}}
+                onDownload={handleDownload}
             />
 
             <Dialog open={openModal} onOpenChange={setOpenModal}>
